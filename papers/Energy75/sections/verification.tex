@@ -1,0 +1,49 @@
+\section{Formal verification and scope}
+
+The accompanying Lean~4.37.0 development in \texttt{Grid7-Energy75-EN.zip} represents a point by three
+elements of \texttt{Fin 7}. The predicate \texttt{Grid7.Legal} requires a
+list without repetitions and excludes triples of distinct points whose
+integer difference vectors have all three $2\times2$ minors zero.
+This test includes collinear triples with unequal spacings.
+The relevant declarations in the namespace
+\texttt{Grid7.Direct.Energy} are grouped below.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean declarations & Mathematical role\\
+\midrule
+\texttt{formula}, \texttt{sumIdentity} & Pair multiplicities and \eqref{eq:sum}\\
+\texttt{totalFloor}, \texttt{hasBig} & Total of at least $31\,086$ and a term of at least $865$\\
+\texttt{shortWidth}, \texttt{necessary} & Both inequalities for one of 36 forms\\
+\texttt{routeWorks}, \texttt{transferSpectrum} & Relabelling and preservation of the pair count\\
+\texttt{fourWays} & Equivalence in Corollary~\ref{cor:equiv}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formal statements assume legality for the projection bound. The
+proof of Proposition~\ref{prop:average} above isolates the weaker
+axis-parallel hypothesis sufficient for that step. For width at most
+six, the Lean lemma \texttt{shortWidth} proves the sufficient upper
+bound $863$. It sums $(r-m)(m+6-r)\ge0$ over the seven class sizes
+$r$. When $m=8$, at least one $r$ is odd and contributes at least
+five to this sum. The sharper value $861$ in Lemma~\ref{lem:width}
+is proved here and checked separately by the arithmetic script.
+
+The kernel checks all 343 possible difference vectors modulo seven
+and the grid motion and residue relabelling assigned to each of
+the 36 directions. Several directions use the same grid motion.
+With Lean on the executable path, the command
+\verb|python -I -X utf8 verify_energy.py --all| rebuilds the nine
+modules in a clean directory and audits the dependencies of
+\texttt{fourWays}. Its only reported axioms are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound},
+the standard logical axioms described in \cite{lean}.
+
+The theorem \texttt{Grid7.Direct.yes} identifies the Boolean statement
+\texttt{answer75 = true} with existence of a legal 75-point set.
+The proof of \texttt{fourWays} uses this equivalence without evaluating
+the Boolean. The equivalence does not require the four cases to be disjoint.
+The existence question remains open within this reduction.

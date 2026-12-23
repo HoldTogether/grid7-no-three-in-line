@@ -1,0 +1,86 @@
+\section{A certificate for one anchor}\label{sec:certificates}
+
+At a node of an extension tree let $Y$ be the points already required
+outside $A$ and $R$ a set of undecided candidates. Every extension
+still under consideration must satisfy
+\begin{equation}\label{eq:invariant}
+                 Y\subseteq S\setminus A\subseteq Y\cup R .
+\end{equation}
+Initially $Y=\varnothing$ and $R=R_0(A)$. For a branch on $p\in R$,
+the child omitting $p$ removes it from $R$. The other child adds $p$
+to $Y$ and removes it from $R$. That child may also remove $q$ if
+some $a\in A\cup Y$ from the parent makes $p,q,a$ distinct and
+collinear. Such a witness proves that every legal extension containing
+$p$ omits $q$.
+
+\subsection{Two types of inequality}
+
+A row consists of a point set $P_i\subseteq R_0(A)$ and a capacity
+$b_i$. Each row gives $|(S\setminus A)\cap P_i|\leq b_i$ by one of
+two arguments.
+\begin{itemize}
+\item A \emph{line row} has $b_i=2$. All points of $P_i$ lie on
+one real line.
+\item A \emph{clique row} has $b_i=1$. For every distinct $p,q\in P_i$,
+there is an $a\in A$ collinear with $p$ and $q$. The choice of $a$ may
+depend on the pair. Any two selected points of $P_i$ would form a
+forbidden triple with that witness.
+\end{itemize}
+Clique rows combine several geometric constraints into a single
+inequality. Figure~\ref{fig:clique} gives an example from the first
+size-12 certificate.
+
+\subsection{An exact upper bound at a leaf}
+
+Fix $D=2^{18}=262\,144$ and nonnegative integer weights $w_i$.
+Define the charge of a point and the cost of the weighted rows by
+\[
+               c(p)=\sum_{i:\,p\in P_i} w_i,\qquad
+               C=\sum_i b_iw_i .
+\]
+Write $u_+=\max(0,u)$.
+
+\begin{lemma}[Weighted bound]\label{lem:leaf}
+Every legal extension satisfying~\eqref{eq:invariant} has
+\begin{equation}\label{eq:weighted}
+ D|S|\ \leq\ D|A|+C+
+         \sum_{p\in Y}\bigl(D-c(p)\bigr)
+         +\sum_{p\in R}\bigl(D-c(p)\bigr)_+ .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $V=S\setminus A$. Summing the weighted row inequalities gives
+\[
+ \sum_{p\in V} c(p)=\sum_i w_i|V\cap P_i|\leq C.
+\]
+Use $D|V|=\sum_{p\in V} c(p)+\sum_{p\in V}(D-c(p))$.
+Keep the second sum exactly on $Y$, including negative terms.
+On $V\setminus Y\subseteq R$, bounding each summand by its positive
+part and then enlarging the index set to $R$ gives the result.
+\end{proof}
+
+The checker accepts a weighted leaf only if the right-hand side
+of~\eqref{eq:weighted} is strictly less than $75D$. In natural-number
+arithmetic it tests the equivalent inequality
+\begin{equation}\label{eq:natural}
+ D(|A|+|Y|)+C+\sum_{p\in R}(D-c(p))_+
+       <75D+\sum_{p\in Y} c(p).
+\end{equation}
+Moving the full charge on $Y$ to the right retains the contribution
+of forced points with $c(p)>D$. There is no tolerance at the threshold.
+
+\begin{proposition}\label{prop:tree}
+If a finite tree obeys the branching rules and each leaf either
+exhibits a forbidden triple in $A\cup Y$ or
+passes~\eqref{eq:natural} with valid rows, every legal extension
+with $S\cap B=A$ has at most 74 points.
+\end{proposition}
+
+\begin{proof}
+Any proposed legal extension satisfies~\eqref{eq:invariant} at the
+root by~\eqref{eq:room}. At each branch follow the child given by the
+membership of $p$ in $S$. The witness rule preserves the invariant
+after any extra deletions. A conflict leaf would contradict legality,
+and at a weighted leaf Lemma~\ref{lem:leaf} yields $D|S|<75D$.
+\end{proof}

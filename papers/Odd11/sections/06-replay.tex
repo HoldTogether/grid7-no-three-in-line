@@ -1,0 +1,83 @@
+\section{Reproduction and scope}\label{sec:reproduction}
+
+\subsection{The formal statement and its dependencies}
+
+In \texttt{Direct75.lean}, a site has three coordinates of type
+\texttt{Fin 7}. A legal list has no duplicate points and contains
+no distinct triple satisfying the integer cross-product equations.
+The lemma \texttt{inMiddle} in \texttt{ParityBlock75.lean} identifies
+\texttt{middle s} with the sublist of points whose three coordinates
+are odd. The final declaration in \texttt{OddEleven75.lean}, with
+implicit arguments suppressed, has the form
+\[
+ \texttt{atMostEleven}\ :\
+ \texttt{Legal s}\ \to\ 75\leq\texttt{s.length}\
+ \to\ \texttt{(middle s).length}\leq11 .
+\]
+
+Lean checks the general proofs of soundness, and
+\texttt{native\_decide} evaluates the large finite instances. The
+original completed build records 51 native evaluation axioms for
+\texttt{atMostEleven} in \texttt{OddEleven75.log}. There are 48
+block checks, one joint check for sizes at least 13, one size-12
+coverage check and one inclusion check. In addition to the Lean
+kernel, this route relies on the native compiler, runtime and linked
+implementations used for evaluation \cite{lean}. The optimization
+program that proposed rows and weights is outside this trust
+requirement. Each accepted inequality uses integer arithmetic.
+
+\subsection{An independent integer check}
+
+The Python audit reconstructs maximal grid lines from pairs of
+endpoints. For difference vector $v$, let $g$ be the greatest common
+divisor of its absolute coordinates. Keep a pair when $g\geq2$ and
+steps of $v/g$ beyond either endpoint leave the cube. Each real line
+with at least three grid sites has unique extreme endpoints under the
+grid ordering, and the primitive step gives all sites between them.
+The audit obtains 4,429 lines and 16,427 unordered collinear triples
+in $G$.
+
+The audit also builds its own list of anchors. In the rescaled
+$3\times3\times3$ cube, 24 of the 49 lines lie in the three layers
+perpendicular to the first coordinate. Each layer has three rows,
+three columns and two diagonals. The other 25 lines cross the middle
+layer, with five possible coordinate sequences for each of the two
+remaining coordinates. For every legal pair of outer layers, delete
+the middle sites forbidden by those 25 lines and enumerate all legal
+subsets of the survivors. The resulting list of 190,165 anchors of
+size at least 12 is independent of the Lean traversal. The audit
+recomputes the orbit of every supplied representative and removes
+it from this list, checking each removal. The completed integer
+audit checked both tree formats and left zero anchors uncovered.
+
+\subsection{Replaying the archive}
+
+\input{archive-location}
+Extract \texttt{Grid7-Odd11-EN.zip} to a writable directory.
+Within \texttt{Grid7-Odd11}, use Python 3.10 or later with assertions
+enabled. For the Lean rebuild, set \texttt{LEAN\_BIN} to the directory
+containing \texttt{lean} and \texttt{leanc} from Lean 4.37.0.
+The three commands select different checks.
+\begin{verbatim}
+python -I -X utf8 -u verify_odd11.py --quick
+python -I -X utf8 -u verify_odd11.py --audit
+python -I -X utf8 -u verify_odd11.py --lean
+\end{verbatim}
+The first command checks integrity and size-12 orbit coverage only.
+The second runs the independent integer audit. The third rebuilds
+the Lean modules in a fresh directory, tests rejection of three
+malformed examples and checks the final declarations.
+Use \verb|--all| to run both full verifications. The counts above
+refer to the completed original verification and audit. The commands
+allow a reader to reproduce them from the distributed sources and
+data.
+
+\subsection{What remains at the 75-point threshold}
+
+The companion theorem \texttt{remaining11} makes the reduction
+explicit. A legal 75-point set exists if and only if one exists with
+at most 11 points in $B$. The reverse implication just forgets the
+extra condition. The forward implication uses
+Theorem~\ref{thm:odd}. This leaves the extension problem for smaller
+anchors open. In particular, neither the existence of a 75-point
+set nor the attainability of 11 in such a set follows from the bound.

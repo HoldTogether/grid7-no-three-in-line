@@ -1,0 +1,308 @@
+\section{Five-layer searches and the bounds 83 and 82}\label{sec:middle}
+
+The profile $(12,12,12,12,12,12,12)$ shows what changes at $84$
+points. All the tests that require a layer of size $13$ miss this
+profile. Even the first two layers of size $12$ give
+$59\,287\cdot471\,860=27\,975\,163\,820$ pairs after normalizing the
+first mask. We describe how to divide the work between an external
+search for four layers and a verified check of the fifth layer and
+all extensions. The mathematical implications below state the
+coverage hypothesis required of the external search.
+
+\subsection{Covering the height profiles}
+
+A \emph{job} specifies a vector $q=(q_0,\ldots,q_{\ell-1})$ of length
+$5\le\ell\le7$ with exactly five positive entries and with
+$q_0,q_{\ell-1}>0$. It also specifies an order for visiting the five
+layers. A placement pads $q$ with $a$ zeros on the left and $7-\ell-a$
+on the right, for $0\le a\le7-\ell$, and optionally reverses the result.
+The job covers a height profile $h$ if some placement $p$ satisfies
+$p_i\le h_i$ for every $i$. Thus a zero leaves the corresponding layer
+unrestricted. For example, job 0 of \texttt{Full157} prescribes
+$(12,0,12,12,12,0,12)$ and starts with layers $2,4$.
+Job 0 of \texttt{More42} prescribes $(12,11,12,12,12)$, so its five
+layers may begin at any of $0,1,2$.
+
+We use two lists, \texttt{Full157} and \texttt{More42}, with separate
+job numbers starting at zero. The former contains a sublist
+\texttt{Focus28}. A different 28 jobs from the latter form
+\texttt{Alternate.fresh}. For the bound 82 we use
+\texttt{Duo82.previous} and \texttt{Duo82.fresh}, consisting of 21
+jobs from the first list and 37 from the second.
+
+\begin{lemma}\label{lem:middlecovers}
+Each of the following four families covers every ordered height
+profile of the indicated size $N$ and layer bound $b$.
+\[
+\begin{array}{@{}lrrrrr@{}}
+\toprule
+\text{Family} &N&b&\text{Jobs}&\text{Distinct placements}&\text{Profiles}\\
+\midrule
+\texttt{Full157} &84&14&157&530&38\,760\\
+\texttt{Focus28} &84&13&28&98&1\,716\\
+\texttt{Alternate.fresh} &84&13&28&110&1\,716\\
+\texttt{Duo82.both} &83&13&58&200&3\,003\\
+\bottomrule
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+List the placements, including both readings even when they agree.
+This gives respectively $534,100,110,204$ rows before removing
+duplicates. With rows indexed by $j$, put
+\[
+  B_{i,t}=\{j:p^{(j)}_i\le t\}.
+\]
+For every weak composition $(d_0,\ldots,d_6)$ of $7b-N$, intersect
+the seven sets $B_{i,b-d_i}$. Here $7b-N\le b$, so the compositions
+give precisely the $\binom{7b-N+6}{6}$ profiles. In each row of the
+table the number of empty intersections is zero. This is a small
+finite check using one bit per placement. The tests are in
+\texttt{Rules}, \texttt{Rules28}, \texttt{Alternate} and
+\texttt{Duo82}, respectively. The script \texttt{check\_middle.py}
+reconstructs the placements from the search inputs and repeats the
+intersections.
+\end{proof}
+
+\subsection{What the search must return}
+
+For a covered profile, reflect the entire set in $x=3$ if needed and
+select $q_i$ points from layer $a+i$. Their union is the
+\emph{core}. Translate the core by $-a$ in the first coordinate and
+apply a common square symmetry in the other two coordinates to minimize
+the first visited mask. A record consists of the job number and the
+resulting masks. The minimization may have ties. We keep the other masks
+in that common coordinate system and impose no symmetry on the set.
+The translation serves only to index the core. In checking extensions
+we must put it back at every allowed offset.
+
+For a family $\mathcal J$, let $\mathcal P(\mathcal J)$ mean that
+every legal normalized core for every job in $\mathcal J$ agrees
+on four prescribed layers with a stored prefix of that job, with the
+remaining layer identified in the prefix. The following steps explain
+how the computation tests this condition.
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item Enumerate the product of the normalized first-layer catalogue
+and the full second-layer catalogue. For every pair, use the projection
+in Section~\ref{sec:early} to compute the available cells of each
+remaining layer. For a set of available cells $W$, the requested size
+must be at most
+\[
+  \min\left\{
+  \sum_{r\in I}\min(2,|W\cap(\{r\}\times I)|),\
+  \sum_{s\in I}\min(2,|W\cap(I\times\{s\})|)
+  \right\}.
+\]
+Apply this test again as further layers are chosen. Some jobs use
+the available cells to decide which of three equal demands to visit
+next. The choice affects the order of the search.
+
+\item Look up the third mask, then the fourth, updating exclusions
+from every newly fixed pair of layers. In the first implementation
+three sparse rows, possibly after transposition, index the catalogue.
+A row has $1+7+\binom72=29$ possible masks. For each selected row,
+try every mask contained in its available cells, and test the full
+candidate against $W$. The second implementation uses four columns.
+Three determine a list of possible fourth columns, and the last three
+columns undergo a subset test. Both lookups retain every admissible
+mask because its restrictions occur among the keys tried.
+Save each quadruple for which the fifth demand still passes the
+capacity test.
+
+\item Compare the searches after converting indices to the same
+ordered pair. With catalogue lengths $m,n$ and zero-based indices
+$i,k$, the two serial numbers are $in+k$ and $km+i$. The comparison
+checks the partitions into intervals, the counts at each stage and
+the sets of retained records. It allows a different order of output
+within an interval.
+
+\item For each stored prefix, Lean recomputes exclusions in the last
+layer from the $\binom42=6$ pairs of fixed layers. It enumerates all
+legal fifth masks of the required size in the remaining cells and
+checks membership of each completed core in the stored table.
+This step uses the four masks themselves, so its correctness is
+independent of the available cells reported by the external code.
+\end{enumerate}
+
+The proofs in \texttt{FourModel} and \texttt{ColumnModel} establish
+the inclusion in step 2 for every permitted indexing choice.
+The formal premises \texttt{Covered}, \texttt{Run21}, \texttt{Run37}
+and \texttt{Run28} concern the output on the scheduled intervals.
+For each starting pair they require a permitted choice whose reference
+output is contained in the stored list. Such an output can include
+prefixes with no legal fifth mask. Together with the interval checks,
+containment implies $\mathcal P(\mathcal J)$ for the corresponding
+family. Step 4 then gives every normalized core.
+
+The archived runs agree in step 3. They share the
+catalogues and the jobs, and agreement alone cannot detect a common
+omission. This is where the argument relies on execution outside Lean.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Family & Starting pairs & Prefixes & Cores & Offsets counted\\
+\midrule
+\texttt{Full157}   & $49\,432\,764\,732$ & $537\,217$ & $5\,408$ & $6\,727$\\
+\texttt{Focus28}   & $44\,494\,381\,428$ & $513\,420$ & $1\,332$ & $1\,624$\\
+\texttt{More42}    & $40\,811\,138\,324$ & $147\,587$ & $2\,699$ & $7\,713$\\
+\texttt{Alternate.fresh} & $35\,036\,255\,460$ & $141\,551$ & $2\,069$ & $5\,945$\\
+\midrule
+\texttt{Duo82.previous} & $5\,987\,329\,560$ & $513\,003$ & $1\,327$ & $1\,617$\\
+\texttt{Duo82.fresh} & $40\,659\,390\,684$ & $147\,587$ & $2\,699$ & $7\,713$\\
+\texttt{Duo82.both} & $46\,646\,720\,244$ & $660\,590$ & $4\,026$ & $9\,330$\\
+\bottomrule
+\end{tabular}
+\caption{Counts for one pass over each family. A prefix consists of
+four chosen layers. The last column counts pairs of a stored core
+and a permitted translation. The two sublists above the last row
+give that row by addition. Several other rows overlap.}
+\label{tab:middle}
+\end{table}
+
+\subsection{Bounding extensions of the stored cores}
+
+Let $K$ be a core at one of its allowed offsets. For any collection
+$F$ of cells outside $K$ each certified collinear with two distinct
+points of $K$, every legal $S\supseteq K$ satisfies
+\[
+ |S|\ \le\ \sum_{x,y\in I}\min\bigl(2,\,7-
+       |F\cap(\{x\}\times\{y\}\times I)|\bigr).
+\]
+Indeed, each summand bounds the occupancy of one line, including any
+points of $K$ on it. Starting from $98$, losses of $15$ or $16$ units
+suffice for the respective bounds. In particular the formula allows
+further points on all five selected layers. The short certificates in
+\texttt{Capacity} verify the bound $83$ for \texttt{Full157}, including
+\texttt{Focus28}. Those in \texttt{Tight82} verify $82$ for
+\texttt{More42}. These checks of the stored entries use only the Lean
+kernel.
+
+Separate certificates give the exact largest extension of each stored
+core at each offset. To bound the number of extra points, discard
+forbidden cells and group candidates so that any two in a group lie
+on a line through a fixed point. Each group contributes at most one
+point. When needed, branch on whether a particular candidate is chosen
+and repeat this argument in both branches. An explicit extension attains
+the resulting bound in each case. The compiled checks
+\texttt{Focus28Sharp}, \texttt{Full157Sharp} and \texttt{More42Sharp}
+give maxima over the respective lists of $68,69,68$ points, including
+the fixed points. These values constrain only sets containing one of
+the indicated cores.
+
+\begin{proposition}\label{prop:middle83}
+If $\mathcal P(\mathcal J)$ holds for any one of
+\texttt{Full157}, \texttt{Focus28} or \texttt{Alternate.fresh}, then
+$M\le83$.
+\end{proposition}
+
+\begin{proof}
+Take $84$ points. The layer bound $14$ suffices for \texttt{Full157}.
+For either 28-job family, \texttt{Ortho.axis13} first gives a direction
+with all heights at most $13$. Lemma~\ref{lem:middlecovers} supplies
+a job in the chosen family. Normalize the corresponding core.
+By the hypothesis and the fifth-layer check, the core occurs in the
+table. Returning it to its original offset gives a legal extension
+of size $84$, contrary to the short certificate.
+\end{proof}
+
+The implication \texttt{Joint.one\_run\_suffices} uses the output of
+either reference search on either of the first two families.
+The theorem \texttt{Joint.both\_missing} describes what a counterexample
+would entail. In each of these two families, the same pair of starting
+masks would force both reference searches to emit a common missing
+prefix whose last-layer check fails. The verified distinctness and
+legality of the listed cores would then imply at least $1\,333$ records
+for \texttt{Focus28} and at least $5\,409$ for \texttt{Full157}.
+The third route is \texttt{Parallel.standalone}.
+
+\begin{proposition}\label{prop:middle82}
+If $\mathcal P(\mathcal J)$ holds for the 58 jobs of
+\texttt{Duo82.both}, then $M\le82$.
+\end{proposition}
+
+\begin{proof}
+For $83$ points the required orientation follows from
+\texttt{Cross.axis13}. Its underlying obstruction bounds a legal set
+with a 14-point layer in each of the three directions by $82$.
+The deficit is now $8$. Apply the last row of
+Lemma~\ref{lem:middlecovers} and complete the prefix as before.
+For the 21 original jobs, the bound $69$ from \texttt{Full157.maximum}
+excludes the extension. For the 37 additional jobs, the short
+certificate \texttt{More42.limits} gives $82$ directly.
+The corresponding theorem \texttt{Parallel.together} retains two
+external coverage premises, one for each list.
+\end{proof}
+
+\paragraph{Why 58 jobs suffice and are necessary in these lists.}
+Give a job cost equal to its number of starting pairs, with the order
+fixed as in the two catalogues. The 58-job cover simultaneously
+minimizes the number of jobs and the sum of their costs among all
+covers of the $3\,003$ profiles by the $157+42$ available jobs.
+To see this, use the 58 selected profiles in \texttt{Optimal58}.
+Of these, $38$ carry weight $30\,349\,528$, $19$ carry weight
+$922\,014\,440$, and one carries weight $27\,975\,163\,820$.
+The last profile is $(12,12,12,12,12,12,11)$.
+Direct comparison of all placements of each job with these 58 profiles
+gives two inequalities. Each job covers at most one selected profile,
+and the weight it covers is at most its cost. Consequently every cover
+uses at least 58 jobs and costs at least the sum of the weights,
+$46\,646\,720\,244$. Table~\ref{tab:middle} attains both bounds.
+The verification appears in \texttt{Prices58.lower} and
+\texttt{Prices58.attains}. This comparison concerns the prescribed
+pair counts. It imposes no lower bound on running time.
+
+\subsection{A second route to 82 by deleting one point}
+
+The preceding method retains parts of five layers. A different
+reduction retains all but one point and allows several profiles to
+share an exclusion. With $83$ points and the cap $13$, every layer
+contains at least $83-6\cdot13=5$ points. Reversing the axis identifies
+pairs among the $3\,003$ profiles. The palindromes have deficits
+$(a,b,c,d,c,b,a)$ with $a+b+c\le4$ and $d=8-2(a+b+c)$.
+There are $\binom73=35$ of them, leaving
+$(3\,003+35)/2=1\,519$ representatives.
+
+\begin{proposition}\label{prop:middletrim}
+Excluding the 517 distinct 82-point profiles specified by
+\texttt{TrimAssignments} suffices to prove $M\le82$.
+\end{proposition}
+
+\begin{proof}
+Keep the lexicographically larger of a profile and its reversal and
+list the representatives in decreasing order. Let $v^{(k)}$ denote
+the similarly ordered representatives for $82$ points with cap $13$,
+indexed from zero. Write $R$ for reversal and $e_i$ for a unit vector.
+For each 83-point representative $h$ the table gives a code
+$c=14k+7r+i$ with $0\le i<7$ and $r\in\{0,1\}$. The entry certifies
+\[
+                     R^r(h-e_i)=v^{(k)}.
+\]
+For example, the first two codes $19$ and $20$ take the profiles
+$(13,13,13,13,13,13,5)$ and $(13,13,13,13,13,12,6)$ to the same
+profile $(13,13,13,13,13,12,5)$ by deleting from layer 5 and layer 6,
+respectively.
+
+The compiled check \texttt{Trim.aligned} verifies the displayed
+identity and the index range for all $1\,519$ entries.
+Starting with a legal 83-point set, orient it as above, remove any
+point in the indicated layer, then reflect if $r=1$. The remaining
+set is legal and realizes the assigned profile. The list of indices
+$k$ has 517 distinct members, so the hypothesized exclusions yield a
+contradiction.
+\end{proof}
+
+The formal conclusion \texttt{Trim.upper82} takes the exclusion
+premise \texttt{Trim.Negative} on the original list, with repetitions.
+The distinct count follows by decoding the table. Matching each
+profile, its search orientation and its visit order to the external
+records places the 517 tasks in 108 groups spread over all 20 batches
+of the 82-point search. Thus this route can reuse the search for the
+next bound. It has a different computational dependency from the
+five-layer argument, since here the search must exclude entire
+seven-layer configurations.

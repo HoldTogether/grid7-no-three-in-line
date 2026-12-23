@@ -1,0 +1,73 @@
+\paragraph{Repeat of the enumeration.}
+In a second run of all 20 batches with the prescribed widths, the
+same implementation returned matching geometric counters for all 287
+groups. It recorded 821,181 blocks and 100,152 splits, compared with
+822,349 blocks and 98,627 splits in the earlier logs. The repeat
+reproduces the numerical outcome under the changed subdivision.
+A systematic error in the solver could survive this comparison.
+
+\section{Conclusions and verification record}\label{sec:record}
+
+There are two distinct reasons the layer method becomes more expensive
+as the target falls. The possible distributions of deficits grow in
+number, and the smallest layers in an admissible distribution become
+less restrictive. For instance, a cap of 13 permits just 924 ordered
+profiles at size 85 but 5,005 at size 82. The four-layer maximum in
+Proposition~\ref{prop:sharp} shows why tightening an extension bound
+alone can be ineffective. Even an exact bound of 62 on this class does
+nothing to exclude a set whose heights avoid the pattern.
+
+The strongest numerical conclusion of the present arguments is
+$74\le M\le81$. Yu's reported bound of 80 is stronger
+\cite{yu}. Whether a 75-point legal set exists is left open here.
+Appendix~\ref{sec:history} records earlier routes which keep the
+original height cap of 14. The following guide distinguishes the
+computations needed for each conclusion.
+
+\begin{description}[leftmargin=1.4em,labelwidth=0pt,font=\normalfont\bfseries]
+\item[Foundational checks.] In \texttt{early/src/AuditBounds.lean},
+the range through 91 depends only on Lean's standard logical axioms
+(\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}).
+The bound 89 introduces two native evaluation dependencies.
+Section~\ref{sec:early} records the counts down to 84. In the
+preparation of the supplement 121 modules were rebuilt and
+118 previously built modules with matched sources were reused.
+The source distribution includes an option to rebuild the entire
+dependency tree without those cached objects.
+
+\item[Five-layer arguments.] The directory \texttt{middle/lean}
+contains the sharp four-layer result, the height covers, the
+extension certificates and the conditional theorems. The searches
+for prefixes are separate programs. A comparison of two lists of
+prefixes and an independent traversal of the allowed fifth masks
+check different steps. In the archives for the 157 and 42 jobs, a compiled Lean catalogue
+export matched all masks of sizes 11 through 14 and the orbit
+representatives of sizes 12 through 14 byte for byte. CPU
+reconstruction reproduced the five-layer lists from the retained
+prefixes, and regeneration matched 767 and 196 Lean files,
+respectively. The completeness of the prefix lists remains an external
+premise. The GPU logs for both families are historical.
+
+\item[Seven-layer arguments.] The directories \texttt{trim} and
+\texttt{final} contain the deletion proof and the reduction at 82
+points. Both reductions were rebuilt. The assignments are checked
+against the external schedule and its transcripts. The Python entry
+point \texttt{verify.py} checks stored evidence. It does not
+start a new GPU calculation or rebuild Lean by default.
+\end{description}
+
+\paragraph{Contents of the supplement.}
+The full edition includes the saved five-layer prefixes and the
+older search transcripts in Appendix~\ref{sec:history}. The compact
+edition retains the Lean developments, solver sources, the tables for
+the five-layer comparisons and the complete transcripts for the
+2,520-profile computation. The two editions share the same proof
+sources. Instructions for checks of individual claims appear in
+\texttt{README.md}.
+
+\paragraph{Use of AI tools.}
+OpenAI's ChatGPT and Codex were used extensively in exploring
+arguments, developing and checking code and formal proofs, examining
+computational records, and drafting and editing this manuscript.
+The declarations and the external computations have the different
+verification requirements described above.

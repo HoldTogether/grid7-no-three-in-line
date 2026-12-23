@@ -1,0 +1,103 @@
+\section{Three perpendicular full slices}\label{sec:apex}
+
+\subsection{A bound of 81 with compiled certificates}
+
+We use the same geometry at two thresholds. A bound of 81 on sets
+with three perpendicular full slices will let us orient a putative
+82-point set. The separate bound of 83 for this class has a shorter
+certificate and suffices for the arguments through $M\le84$.
+
+\begin{lemma}[Full slices]\label{lem:full}
+If a legal set has a full slice perpendicular to each of the three axes,
+it has at most 81 points.
+\end{lemma}
+
+\begin{proof}
+Choose one full slice in each direction, at \(x=i,y=j,z=k\).
+Reflecting individual coordinates about 3 and permuting the axes puts
+the indices in the range \(0\le i\le j\le k\le3\). There are
+\(\binom{6}{3}=20\) such choices, including repeated indices.
+
+A planar point \((u,v)\) occupies bit \(7u+v\) in a 49-bit mask.
+The list \texttt{Plane.full} has 132 masks and covers every possible
+full slice. To verify coverage, choose two of the seven positions in
+each of the first two rows in turn. This gives \(21^2\) initial cases.
+For each subsequent row choose two positions avoiding all lines
+through selected points in earlier rows. Any legal full slice follows
+one such sequence. The computation in \texttt{Full.lean} checks that
+every completed mask belongs to the list, and
+\texttt{Plane.full\_cover} proves the coverage implication.
+
+Write \(X,Y,Z\) for the three masks, with local coordinates
+\((y,z),(x,z),(x,y)\), respectively. They agree on their three
+intersections if and only if
+\[
+ X(j,z)=Y(i,z),\qquad X(y,k)=Z(i,y),\qquad
+ Y(x,k)=Z(x,j)
+\]
+for all indicated indices in \(I\). For each of the 20 index choices,
+\texttt{Ortho.generated} enumerates the triples satisfying these
+equalities. Each intersection line contains exactly two selected points.
+By inclusion--exclusion their three planes together prescribe
+\(42-6+\mathbf{1}_{(i,j,k)\in S}\) selected points.
+
+The certificate for a compatible triple either exhibits three forced
+collinear points or bounds the size of any extension by a binary tree.
+Here is the verification argument for the tree. Let \(F\) be a set of
+points known to be selected, let \(H\) contain the positions already
+accounted for, and let \(b\) be the remaining allowance. The assertion
+verified at a node is
+\begin{equation}\label{eq:invariant}
+                 |S|\le |S\cap H|+b
+                 \qquad\text{whenever }F\subseteq S\text{ and }S
+                 \text{ is legal}.
+\end{equation}
+A node may add positions to \(H\) at no cost when a pair from \(F\)
+witnesses their exclusion. At a leaf, the remaining positions must be
+covered by at most \(b\) groups. For each pair of distinct points in
+one group the certificate exhibits a third, distinct point of \(F\)
+on their line. Thus each group contributes at most one selected point.
+The groups may overlap.
+
+At a branch with pivot \(p\) and \(b>0\), add \(p\) to \(H\) in both children.
+The first child adds \(p\) to \(F\) and reduces \(b\) by one. The second
+keeps \(F\) and \(b\) unchanged. If \(p\in S\), the first child's
+increase in \(|S\cap H|\) is at most one. Otherwise the second child's
+increase is zero. This proves \eqref{eq:invariant} by induction. At the
+root, a list of \(m\) forced positions supplies both \(F\) and \(H\),
+with \(b=81-m\). Since \(|S\cap H|\le m\), the bound at the root is 81.
+
+The data in the \texttt{ApexData} modules contain 18,086 entries across
+all index choices. Of these, 14,835 exhibit a forbidden triple and
+3,251 supply trees with a total of 48,283 branch nodes and 51,534
+leaves. The checker pairs the entries in order with the generated list,
+rejecting any length mismatch. It checks the forced positions, all line
+witnesses and the covering condition on the 343 grid positions.
+The soundness argument appears in \texttt{Coloring.verification} and
+\texttt{Apex.checkOne\_sound}. Native evaluation checks the individual
+batches, which \texttt{Apex.complete} assembles in
+\texttt{AllApex.lean}. This proves the lemma as
+\texttt{Grid7.Apex.triple}.
+\end{proof}
+
+\subsection{A bound of 83 by kernel reduction}
+\begin{proposition}[Kernel reduction]\label{prop:91}
+If $S$ is legal and $|S|\ge84$, a permutation of the axes puts every layer perpendicular
+to the first axis at height at most 13. In particular $M\le91$.
+\end{proposition}
+\begin{proof}
+The obstruction just proved would suffice for this implication, but the
+following computation avoids the use of compiled evaluation. Repeat the
+intersection enumeration with root allowance $83-m$. The verification
+in \texttt{OrthoCheck.lean} bounds each legal extension by 83. If only
+a subset of the forced points is given as the initial list, the
+verifier charges all other points against the remaining allowance.
+Each initial label is checked against one of the three fixed masks.
+The indexed certificates in the twenty \texttt{OrthoData} modules
+cover the normalized triples, and \texttt{Perpendicular.lean} assembles
+them in \texttt{Grid7.Ortho.obstruction}. At size at least 84, at
+least one direction must therefore have no full layer.
+Summing the seven bounds gives $7\cdot13=91$. The declarations
+\texttt{Grid7.Ortho.upper91} and \texttt{Grid7.range\_74\_91}
+use only the standard logical axioms.
+\end{proof}

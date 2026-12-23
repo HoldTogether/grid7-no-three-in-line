@@ -1,0 +1,47 @@
+\begin{abstract}
+The 27 points of $\{1,3,5\}^3$ can support 16 points with no three
+collinear. How many can remain if the set must extend to 75 points of
+$\{0,\ldots,6\}^3$? We prove that at most 11 can remain. The proof
+classifies all locally legal subsets of the odd subcube of size
+at least 12 into 4,320 orbits. For each representative, a binary tree reduces the extension
+problem to integer inequalities obtained from lines and cliques of
+incompatible points. Lean verifies the reduction, the tree checker and
+the coverage argument, using native evaluation for the finite data.
+A separate Python checker reconstructs the geometry and verifies all
+5,099,594 tree nodes. The bound applies without any symmetry hypothesis
+on the extending set.
+\end{abstract}
+
+\input{sections/01-question}
+\input{sections/02-anchors}
+\input{sections/03-certificates}
+\input{sections/04-example}
+\input{sections/05-computation}
+\input{sections/06-replay}
+
+\paragraph{Use of AI tools.}
+OpenAI's ChatGPT and Codex assisted in developing the mathematical
+arguments, writing and checking code and formal proofs, and drafting
+and editing this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{polymath}
+D.\,H.\,J. Polymath.
+\newblock Density Hales--Jewett and Moser numbers.
+\newblock \href{https://arxiv.org/abs/1002.0374}{arXiv:1002.0374}
+(2010), Theorem~1.5 and Section~5.2.
+
+\bibitem{nishida}
+N.~Nishida.
+\newblock Computer-verified results on the binary rank of Kronecker
+powers and on point sets with no three collinear in the
+$7\times7\times7$ grid.
+\newblock \href{https://arxiv.org/abs/2612.00585v1}{arXiv:2612.00585v1}
+(2026), Proposition~5 and Appendix~A.
+
+\bibitem{lean}
+Lean contributors.
+\newblock \emph{The Lean Language Reference}.
+\newblock \href{https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/}{Tactic Reference},
+entries for \texttt{decide} and \texttt{native\_decide}.
+\end{thebibliography}

@@ -1,0 +1,84 @@
+\section{Counting pairs in 36 directions}
+
+For any map $g$ on $G$, let $C(g)$ count ordered pairs $(p,q)\in S^2$
+with $g(p)=g(q)$, including $p=q$. A fibre of size $r$ contributes $r^2$,
+so this agrees with $C_S$ above. We write $C(x)$ for the coordinate
+map and $C(x,y)$ for the map to the ordered pair of coordinates.
+Set
+\[
+ \mathcal D=\{x+by+cz:b,c\in\mathbb F_7^\times\}.
+\]
+
+\begin{lemma}\label{lem:sum}
+For any $S\subseteq G$ of size $N$,
+\begin{equation}\label{eq:sum}
+\begin{aligned}
+  \sum_{f\in\mathcal D} C(f)
+    &=5N^2+49N+C(x)+C(y)+C(z)\\
+    &\quad-7\bigl(C(x,y)+C(x,z)+C(y,z)\bigr).
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $p,q\in S$ write $(u,v,w)=p-q$ in $\mathbb F_7^3$. A coordinate
+of the difference vanishes exactly when the original integer coordinates
+agree. Let $m$ count the zero coordinates. The equation $u+bv+cw=0$
+has the following numbers of solutions with $b,c\ne 0$.
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+$m$ & Solutions & Reason\\
+\midrule
+0 & 5 & Exactly one of the six choices of $b$ forces $c=0$.\\
+1 & 6 & Two nonzero terms must cancel, leaving six choices.\\
+2 & 0 & A single nonzero term remains.\\
+3 & 36 & Every coefficient pair works.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The four entries equal $5+m-7\binom m2+49\,\mathbf 1_{\{p=q\}}$.
+Summing $m$ over ordered pairs counts the three coordinate agreements.
+Summing $\binom m2$ counts the three simultaneous agreements in two
+coordinates. The diagonal contributes the last correction $49N$.
+\end{proof}
+
+\begin{proposition}\label{prop:average}
+Suppose $S$ has 75 points and every axis-parallel line meets $S$ in at
+most two points. Then $\sum_{f\in\mathcal D} C(f)\ge 31\,086$, and
+some $f\in\mathcal D$ has $C(f)\ge 865$.
+\end{proposition}
+
+\begin{proof}
+The occupancies $r$ of the seven coordinate planes perpendicular to the
+$x$-axis satisfy $(r-10)(r-11)\ge 0$ by integrality. Summing over the
+planes gives
+\[
+ C(x)\ge 21\cdot 75-7\cdot 110=805.
+\]
+The same bound holds for $C(y)$ and $C(z)$.
+
+Fixing $x,y$ selects a line parallel to the $z$-axis. Its occupancy
+$r\in\{0,1,2\}$ satisfies $r^2=2r-\mathbf 1_{\{r=1\}}$. If $T_z$
+counts these lines of occupancy one, then $C(x,y)=150-T_z$.
+The sum of the occupancies is odd, so $T_z\ge 1$. Thus $C(x,y)\le149$,
+and the same argument applies to the other two pairs of coordinates.
+Substitution in \eqref{eq:sum} gives
+\[
+ \sum_{f\in\mathcal D}C(f)
+ \ge 5\cdot75^2+49\cdot75+3\cdot805-7\cdot3\cdot149
+ =31\,086.
+\]
+Each $C(f)$ is odd since $h_j^2\equiv h_j\pmod 2$. The average is at
+least $31\,086/36=863.5$, so at least one term is at least $865$.
+\end{proof}
+
+In fact, defining $T_x,T_y$ in the same way gives the exact excess
+over the bound in Proposition~\ref{prop:average} as
+\[
+ \sum_{f\in\mathcal D} C(f)-31\,086
+ =\sum_{a\in\{x,y,z\}}\bigl(C(a)-805\bigr)
+   +7\bigl(T_x+T_y+T_z-3\bigr).
+\]
+Thus any additional information about uneven plane sizes or lines
+containing just one selected point can be used directly in the average.

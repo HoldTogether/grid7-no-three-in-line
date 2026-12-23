@@ -1,0 +1,166 @@
+\section{Searching the prescribed profiles}\label{sec:enumeration}
+
+Denote the slices in visit order by \(A,B,C,D,E,F,G\). The prescribed
+orders put heights of at least 12 in \(A,B\), and heights of at least
+10 in \(C,D\). The first three indices form an arithmetic progression
+in some order. These are properties of the finite schedule. A direct
+check reads all seven indices and heights in each record of
+\texttt{steps2520.txt}. The first four heights are shared within a group,
+as is the visit order up to reflection. Figure~\ref{fig:profiles}
+shows the first group.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=.57cm,font=\small]
+\definecolor{routeblue}{RGB}{24,75,115}
+\definecolor{routeteal}{RGB}{12,108,99}
+\foreach \i/\name/\firsth/\secondh in
+ {0/D/13/13,1/A/13/13,2/F/8/8,3/B/13/13,4/E/12/11,5/C/13/13,6/G/10/11}{
+ \fill[black!4] (\i-.45,-2.45) rectangle (\i+.45,1.45);
+ \node at (\i,1) {\(\i\)};
+ \node at (\i,-1) {\(\firsth\)};
+ \node at (\i,-2) {\(\secondh\)};
+}
+\foreach \i/\name in {1/A,3/B,5/C,0/D}{
+ \fill[routeblue] (\i-.45,-.45) rectangle (\i+.45,.45);
+ \node[white] at (\i,0) {\(\name\)};
+}
+\foreach \i/\name in {2/F,4/E,6/G}{
+ \fill[routeteal!15] (\i-.45,-.45) rectangle (\i+.45,.45);
+ \node[routeteal] at (\i,0) {\(\name\)};
+}
+\foreach \r/\lab in {1/{slice \(x\)},0/{visit label},-1/{record 63},-2/{record 66}}
+  \node[anchor=east] at (-.58,\r) {\lab};
+\draw[routeblue,thick] (1,1.58) -- (1,1.85) -- (5,1.85) -- (5,1.58);
+\draw[routeblue,thick] (3,1.58) -- (3,1.85);
+\end{tikzpicture}
+\caption{Two profiles in physical slice order. The first three visits
+use \(x=1,3,5\), so the same projection determines the forbidden sites
+in \(C\). The fourth visit uses \(x=0\). Both records share these
+four searches and require different final triples of heights.}
+\label{fig:profiles}
+\end{figure}
+
+\subsection{Planar catalogues and secants}
+
+For each needed height \(h\), enumerate planar masks row by row, choosing
+zero, one or two available positions. After selecting a pair \(p,q\),
+exclude every other grid point on their line. In planar coordinates
+these points have the form
+\[
+                 p+t\,\frac{q-p}{\gcd(|q_1-p_1|,|q_2-p_2|)}
+                 \qquad (t\in\mathbb Z).
+\]
+The direction is primitive, so this gives every integer point of the
+line. Only \(|t|\le6\) can be relevant. A pair in a single row has
+no effect on later rows. Stop a partial choice if two points in each
+remaining row would still fall short of \(h\). By induction on rows,
+each legal mask of the required size occurs.
+
+The square has eight symmetries. Apply one of them to all seven slices
+simultaneously to minimize the mask for \(A\) within its orbit. We use
+every mask for \(B\). At heights 12 and 13 the ordinary catalogues have
+471,860 and 15,532 entries, respectively, with 59,287 and 1,954 orbit
+representatives. Thus even the largest first-pair search has
+\(59{,}287\cdot471{,}860=27{,}975{,}163{,}820\) pairs. A symmetry
+fixing \(A\) can cause repeated work without affecting coverage.
+
+A collinear triple meeting two distinct slices must meet three distinct
+slices. For indices \(i,j,k\) and planar coordinates \(u_i,u_j,u_k\),
+the condition is the vector equation
+\begin{equation}\label{eq:projection}
+               (j-k)u_i+(k-i)u_j+(i-j)u_k=0 .
+\end{equation}
+Given \(u_i,u_j\), this forbids at most one grid point of slice \(k\).
+The table of forbidden points depends only on \((k-i)/(j-i)\).
+The first three visits in the schedule use ratios \(2\), \(1/2\)
+or \(-1\). Consequently several groups with the same first three
+heights and ratio can share the enumeration of \(A,B,C\).
+
+\subsection{Finding a mask in the available positions}
+
+On an unfilled slice let \(R\) be the positions left after removing
+all projections \eqref{eq:projection} from pairs of occupied slices.
+Writing \(R_i\) and \(R^j\) for rows and columns, put
+\[
+ U(R)=\min\left\{
+   \sum_i\min(2,|R_i|),\ \sum_j\min(2,|R^j|)
+ \right\}.
+\]
+The slice can contain at most \(U(R)\) points. In a group with several
+permitted height triples for \(E,F,G\), some one triple must fit
+componentwise under the three upper bounds.
+
+For \(C\) and \(D\), the program retrieves all catalogue masks contained
+in \(R\). It indexes every mask by its restrictions to each of the
+\(\binom73=35\) choices of three rows. Each row has
+\(1+7+\binom72=29\) possible patterns. A query chooses three sparse
+rows, optionally after transposition, and visits the entries whose
+patterns fit there. It tests the other four rows for containment.
+Transposition preserves the catalogue. The unused row capacity gives
+one further test. Let \(L\subseteq R\) be a legal catalogue mask of
+size \(h\). Each row satisfies \(|L_i|\le\min(2,|R_i|)\).
+Summing the nonnegative differences over any three rows gives
+\[
+ \sum_{i\in J}\bigl(\min(2,|R_i|)-|L_i|\bigr)
+ \le \sum_i\min(2,|R_i|)-h
+\]
+for every three-row set \(J\), since \(\sum_i |L_i|=h\).
+A query may therefore skip any pattern violating this inequality.
+
+\subsection{A bound from the other two directions}
+
+After fixing \(A,B,C\), consider a perpendicular slice \(y=j\).
+Three of its seven rows are fixed, and the other four must lie in
+specified sets of available positions. The following test sometimes
+rules out all completions before we retrieve \(D\).
+
+\begin{lemma}\label{lem:perp}
+For a fixed triple of rows, assign each matching catalogue mask of
+size 12, 13 or 14 a bit from a range reserved for that size. For each
+remaining row, collect the bits of all masks whose pattern in that row
+fits the available positions. Let \(b\) be the largest size represented
+in the intersection of the four bit sets, or 11 if it is empty.
+Then \(b\) bounds the height of the perpendicular slice.
+\end{lemma}
+
+\begin{proof}
+Heights through 11 satisfy the bound automatically. A feasible mask
+of larger size is in the corresponding catalogue. Its assigned bit
+occurs in all four sets. Different masks sharing a bit can raise the
+bound, but no sharing can remove this bit.
+\end{proof}
+
+The file \texttt{CrossIndex.h} reserves 24, seven and one of the
+32 bits for sizes 12, 13 and 14, respectively. It tabulates which
+patterns fit by taking the union over subsets of each available row.
+Summing \(b\) over the seven perpendicular slices bounds \(|S|\).
+Both \(y\) and \(z\) give such a bound. The \texttt{Orthogonal} and
+\texttt{Guard} searches reject a candidate if either sum is below 82.
+
+\subsection{The last three slices}
+
+For each surviving \(A,B,C,D\) and each requested triple of heights,
+a depth-first search fills \(E,F,G\) in an order chosen from their
+remaining capacities. Within a slice, visit available positions in
+increasing bit order. The inclusion branch updates the same-slice
+line exclusions and removes projections through previously selected
+points from every later slice. Backtracking restores the masks and
+skips the chosen position. The search stops along a branch when
+a required height exceeds the capacity, or succeeds when all three
+heights are met.
+
+\begin{proposition}\label{prop:coverage}
+If a scheduled profile has a legal realization, the enumeration above
+reaches a successful completion.
+\end{proposition}
+\begin{proof}
+Use the common square symmetry to put its first mask in the
+representative list. Its second mask is present in the ordinary list.
+No projection from a chosen pair can remove a later point of this
+realization. The catalogue queries therefore retain its third and
+fourth masks. The capacity tests and Lemma~\ref{lem:perp} hold for
+the realization, including its actual triple of remaining heights.
+Following the inclusion or omission of its points in the final
+search now gives a successful branch.
+\end{proof}

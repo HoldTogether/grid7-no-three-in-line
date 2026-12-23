@@ -1,0 +1,77 @@
+\section{Earlier direct searches for the bounds 86, 84 and 83}\label{sec:history}
+
+The directories
+\texttt{historical/targets85-87/} and \texttt{historical/target84/} in the full archive preserve earlier C++ searches.
+Their input $N$ is the size to exclude. Every larger legal set in $Q$
+contains a legal subset $S$ of size $N$, so a complete negative search
+gives $M\le N-1$.
+
+\paragraph{Choosing the initial layers.}
+These searches use only $h_i\le14$ for $i\in I$. Since $98-N\le14$,
+the deficits $14-h_i$ give $\binom{104-N}{6}$ ordered profiles.
+For $T_{ijk}=h_i+h_j+h_k$ we have
+\[
+  3N=2T_{012}+T_{123}+T_{345}+2T_{456}+T_{036}.
+\]
+The largest sum over the nine three-term progressions in $I$ is
+therefore at least $\lceil3N/7\rceil$. This minimum is attained for
+$N=84,85,87$ by starting with all heights $12$ and increasing by one
+the entries indexed by $\varnothing$, $\{1\}$ or $\{1,2,4\}$,
+respectively. The planner selects a maximizing progression, groups
+profiles by its three heights in spatial order after reflection and
+its step, and starts with the two largest of those heights.
+
+\paragraph{Counting the searches.}
+A common square symmetry normalizes the first mask. For a case starting
+with heights $a,b$, the ordinary search tests $R_a F_b$ pairs, where
+$R_a$ counts orbit representatives and $F_b$ counts all masks.
+For heights $12,13,14$ the recorded pairs $(R_i,F_i)$ are
+$(59\,287,471\,860)$, $(1\,954,15\,532)$ and $(22,132)$.
+The recursion fills layers at the prescribed heights, excluding cells
+on lines through earlier pairs and checking row and column capacities.
+Summing the initial pairs over the cases gives the visits below.
+A block is a scheduled part of the enumeration. The same masks can
+occur in several cases.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$N$ & Profiles & Cases & Blocks & Initial pairs & Fifth-layer visits\\
+\midrule
+87 & $12\,376$ & 47 & $42\,223$ & $178\,724\,040$ & 0\\
+85 & $27\,132$ & 73 & $132\,008$ & $2\,269\,880\,856$ & 5\\
+84 & $38\,760$ & 87 & $1\,072\,061$ & $26\,767\,373\,406$ & 161\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The two exceptional cases for 84.}
+If every progression sum is at most $36$, equality holds throughout
+the weighted average. The five equalities give $h_0=h_3=h_6=12$
+and $h_1+h_2=h_4+h_5=24$. The inequalities for $T_{024}$ and
+$T_{135}$ now force the profile
+$(12,r,24-r,12,r,24-r,12)$ with $10\le r\le14$.
+The ordinary search includes $r=10,14$ and records $4\,206\,782\,472$
+pairs over its 85 cases. The other two cases start at layers 2 and 4.
+Reflection identifies $r=11,13$, giving
+$1\,954\cdot4\,399\,596=8\,596\,810\,584$ pairs of 13- and 11-point
+masks. For $r=12$ reflection orders the two orbit indices. With
+the $59\,287$ orbits $O_j$ indexed from one in representative order,
+the count is $\sum_j j|O_j|=13\,963\,780\,350$, since each second
+mask in $O_j$ permits $j$ first representatives.
+
+\paragraph{Scope of the evidence.}
+The logs record no visit to a sixth layer for any target.
+For $N=87$ a separate search also reports 80 impossible patterns
+among 92 sets of five layer thresholds. Translations and reflections
+of 48 of these patterns cover all $12\,376$ profiles. Such thresholds
+suffice because deleting points preserves legality.
+The scripts \texttt{audit.py} and \texttt{check83.py} recover the
+ordered profiles from the exported routes and their reflections,
+check block ranges and reconcile the recorded totals. The inference
+of the three bounds from these runs assumes that the C++ generators
+covered the eligible masks, that every pruning decision was sound
+and that the recorded searches executed as specified. Checking the
+logs alone cannot establish those premises. The Lean arguments in the
+main text use separate computations.

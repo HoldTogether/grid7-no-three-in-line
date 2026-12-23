@@ -1,0 +1,73 @@
+\section{From pair counts to the spread of the classes}
+
+The range of seven class sizes is constrained by their second moment.
+The next lemma gives the exact extremum needed to compare the two
+quantities.
+
+\begin{lemma}\label{lem:width}
+If seven nonnegative integers sum to $75$ and their maximum and
+minimum differ by at most six, then their squares sum to at most $861$.
+\end{lemma}
+
+\begin{proof}
+Choose an integer $m$ such that all entries lie in $[m,m+6]$. The lower endpoint need not be attained. Since $7m\le75\le7(m+6)$, we have
+$5\le m\le10$. Subtract $m$ from each entry and write
+$R=75-7m=6a+b$, where $0\le b<6$.
+The resulting entries lie in $[0,6]$. If two entries satisfy
+$0<u\le v<6$, replacing them by $u-1,v+1$ increases the sum of squares
+by $2(v-u+1)$ while preserving the total. Repetition leaves $a$ entries
+equal to six, one entry equal to $b$ if $b>0$, and zeros elsewhere.
+After restoring $m$ the bound is
+\[
+ B(m)=7m^2+2mR+36a+b^2.
+\]
+The six possible intervals give the following values.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$m$ & 5 & 6 & 7 & 8 & 9 & 10\\
+$R$ & 40 & 33 & 26 & 19 & 12 & 5\\
+\midrule
+$B(m)$ & 807 & 837 & 855 & 861 & 855 & 825\\
+\bottomrule
+\end{tabular}
+\end{center}
+The tuple $(8,8,8,9,14,14,14)$ attains $861$.
+\end{proof}
+
+Consequently the form supplied by Proposition~\ref{prop:average}
+already satisfies both inequalities in \eqref{eq:target}.
+Figure~\ref{fig:width} illustrates how close the two thresholds are.
+The examples describe integer partitions of 75, with no assumption
+that either is realized by a legal set.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=.43cm,y=.132cm,font=\small]
+\foreach \shiftx/\data/\val/\widthval in
+  {0/{8,8,8,9,14,14,14}/861/6,10/{7,8,8,10,14,14,14}/865/7}{
+  \begin{scope}[shift={(\shiftx,0)}]
+    \draw[black!55] (-.6,0) -- (6.6,0);
+    \foreach \heightval [count=\i from 0] in \data {
+      \ifnum\i=0\relax
+        \fill[blue!58!black] (\i-.36,0) rectangle (\i+.36,\heightval);
+      \else
+        \ifnum\i=3\relax
+          \fill[blue!58!black] (\i-.36,0) rectangle (\i+.36,\heightval);
+        \else
+          \fill[black!25] (\i-.36,0) rectangle (\i+.36,\heightval);
+        \fi
+      \fi
+      \node[above,inner sep=1.5pt,font=\footnotesize] at (\i,\heightval) {\heightval};
+    }
+    \node[below] at (3,-.45) {$C=\val,\ W=\widthval$};
+  \end{scope}
+}
+\draw[->,thick] (7.1,6.5) -- (8.9,6.5);
+\end{tikzpicture}
+\caption{Two lists of class sizes. Transferring one unit from the
+first class to the fourth increases the sum of squares by four.
+The left list maximizes it at width six. The right list meets both
+bounds in Theorem~\ref{thm:projection} with equality.}
+\label{fig:width}
+\end{figure}

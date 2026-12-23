@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[margin=27mm,top=27mm,bottom=27mm,headheight=16pt,headsep=12pt,footskip=25pt]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,array,enumitem,graphicx,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[labelfont={bf,color=ink},font=small,labelsep=period]{caption}
+\usepackage{titlesec,fancyhdr,xurl}
+\definecolor{ink}{HTML}{172F44}
+\definecolor{accent}{HTML}{194C84}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,pdfencoding=auto,psdextra]{hyperref}
+\hypersetup{pdftitle={Layer Certificates for the No-Three-in-Line Problem in the 7 x 7 x 7 Grid},pdfauthor={},pdfsubject={Discrete geometry and formal verification}}
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{ink}Layer certificates in the $7\times7\times7$ grid}
+\fancyhead[R]{\small\color{accent}\sffamily Discrete Geometry}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.32pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{.75em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\textcolor{accent}{\thesubsection}}{.65em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .6ex minus .4ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .3ex}{.7ex}
+\renewenvironment{abstract}{\par\begingroup\small\noindent{\color{accent}\textbf{Abstract.}}\enspace\ignorespaces}{\par\endgroup\vspace{.5em}}
+\setlist{leftmargin=*,topsep=.35em,itemsep=.22em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.25em}
+\renewcommand{\arraystretch}{1.12}
+\widowpenalty=7000 \clubpenalty=7000
+\raggedbottom
+\title{Layer certificates for the no-three-in-line problem\\in the $7\times7\times7$ grid}
+\input{authors}
+\date{\vspace{-1.2em}}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We study subsets of the integer cube of side seven with no three
+points on a real line. We give a sequence of upper bounds with explicit
+verification requirements. Lean proves an upper bound of 91 using
+only its standard logical axioms. With compiled finite checks it proves
+an upper bound of 84, with no hypothesis about an external search.
+The same framework gives exact extension maxima of 62 or 58 for four
+equally spaced layers containing at least thirteen points each.
+Five-layer certificates separate the verification of extensions from
+the completeness of the search that supplies them. We use this
+separation for upper bounds of 83 and 82. A second reduction for 82
+uses deletion and just 517 of the 2,520 profile exclusions used for
+the final computer-assisted bound of 81. The latter exclusions rely
+on external enumeration. Yu has reported the stronger bound of 80. We give the intermediate theorems, executable checks
+and their dependencies so that each stage can be assessed separately.
+\end{abstract}
+
+\section{What a layer certificate proves}\label{sec:intro}
+
+Put $I=\{0,1,\ldots,6\}$ and $Q=I^3$. A set $S\subseteq Q$ is
+\emph{legal} if no line in $\mathbb R^3$ contains three distinct
+members of $S$. Write $M$ for the maximum size of a legal set.
+Throughout, $S$ denotes a legal subset of $Q$ unless stated otherwise.
+The points $(0,0,0),(1,2,1),(3,6,3)$ are forbidden, even though
+the two gaps have different lengths. An arithmetic progression of
+\emph{layer indices} will be a device for choosing layers. It does
+not restrict the lines tested.
+
+A negative search raises two questions. How large can an extension of
+a recorded configuration be? Must every counterexample contain a
+configuration on the list? With a particular choice of
+twenty-eight tests we obtain 1,332 records. Every allowed translation
+of every record extends to at most 68 points, although a 74-point
+example is known. The explanation is that the tests are forced at
+size 84. A proof at that size needs both the extension bounds and a
+guarantee that the list contains every core that the tests can force.
+
+\begin{theorem}[Closed Lean statements]\label{thm:closed}
+We have $74\le M\le91$. With the finite evaluations described in
+Section~\ref{sec:early}, we have $M\le84$.
+\end{theorem}
+
+\begin{theorem}[Computer-assisted]\label{thm:main}
+Every legal subset of $Q$ has at most 81 points.
+\end{theorem}
+
+The second theorem uses the external computation in
+Sections~\ref{sec:profiles}--\ref{sec:computation}. A reader accepting
+only the compiled Lean checks can stop at the first theorem.
+In particular, $M\le84$ does not use any of the 2,520 negative
+search outcomes for the second theorem. The lower bound is Nishida's
+construction \cite{nishida}. None of the arguments assumes that a
+maximizing set has nontrivial symmetry.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}llp{.47\linewidth}@{}}
+\toprule
+Upper bound & Decisive step & What the verifier needs\\
+\midrule
+98 & Parallel lines & Row capacity in the kernel\\
+91 & Three full layers & Kernel-checked extension trees\\
+89, 88 & Four or five dense layers & Compiled mask and coverage checks\\
+87, 86, 85, 84 & Nonuniform deficits & Compiled bounds on extensions of selected masks\\
+83 & Five-layer cores & External prefix coverage and verified continuations\\
+82 & Two reductions & Five-layer coverage or 517 external profile exclusions\\
+81 & Ordered heights & All 2,520 external profile exclusions\\
+\bottomrule
+\end{tabular}
+\caption{Proof dependencies. Rows are separate arguments. Later rows
+can require stronger assumptions even when they give smaller bounds.}
+\label{tab:scope}
+\end{table}
+
+\subsection{Comparison with other computations}
+
+P\'or and Wood \cite{porwood} proved the order of growth $n^2$ for
+the cube of side $n$. The finite sequence is OEIS A399138
+\cite{oeis}. Kudriashov \cite{kud} gives exact values through side
+six. For side seven Nishida \cite[Proposition~5]{nishida} reports
+74 points. Zhuang \cite{zhuang} identifies his witness with
+Nishida's up to a cube motion. The distinction between a construction
+and a bound is important here. The existence of 75 points is still
+undecided by the arguments in this paper.
+
+For upper bounds, the computational archive of Kudriashov and the
+Athanor lab \cite{archive} documents the passage from 98 to 97 by
+Withers and then to 90. Zhuang \cite{zhuang} reports a Lean proof
+at 89 and computations at 88 and 87. Lee \cite{lee} gives an
+independent bound of 88 and uses the same split according to the
+presence of perpendicular full layers. Usta \cite{usta} reports
+84 and studies several obstructions at 75. Wessel \cite{wessel}
+reports 82, including an exclusion of two perpendicular full layers
+at target 82. Yu \cite{yu} reports 80 using three parallel layers,
+perpendicular sections and a separate full-layer case. Thus the
+use of layer catalogues, positional deficits and perpendicular
+capacity tests has clear precedents.
+
+We give a verification record for distinct routes through these
+thresholds. In particular, Section~\ref{sec:early} reaches 84 without
+an external coverage premise, and Section~\ref{sec:middle} identifies
+which additional assertions enter the smaller bounds. The previously
+reported numerical bounds are not premises. The comparison with Yu
+concerns the statement of the bound. Our checks do not independently
+establish Yu's enumeration.
+
+\subsection{Geometry and the first bound}\label{sec:geometry}
+
+Write $S_i=\{(y,z):(i,y,z)\in S\}$ and $h_i=|S_i|$. We use
+\emph{layer} and \emph{slice} interchangeably. A layer contains
+seven parallel rows, so $h_i\le14$. Summing gives $M\le98$.
+If $h_i=14$, every row and every column contains two points.
+Call such a layer full. All upper bounds pass from exclusion of a
+specific size $N$ to exclusion of larger sizes by taking a subset.
+
+For distinct $p,q,r$, three integer minors of the two vectors $q-p,r-p$
+vanish simultaneously precisely when the points are collinear. A line
+meeting a layer twice lies in that layer. In a triple with distinct
+layer indices $i,j,k$, the planar positions $u,v$ at $i,j$ forbid
+the position
+\[
+                 u+\frac{k-i}{j-i}(v-u)
+\]
+at $k$ whenever both coordinates are integral and in $I$. This rule
+handles extrapolation as well as interpolation. Coordinate permutations,
+reflections and a square symmetry applied simultaneously to all parallel
+slices preserve legality. Independently moving different slices need
+not preserve it.
+
+In Lean, \texttt{Grid7.Legal} combines absence of duplicate list entries
+with the test on all distinct triples. The predicate
+\texttt{Grid7.Upper} quantifies over all legal lists. The theorem
+\texttt{Grid7.upper98} implements the row argument.
+The witness in \texttt{Witness.lean} is checked for membership,
+distinctness and the line condition by \texttt{Grid7.lower74}.
+The list in the supplement permits a separate check of all
+$\binom{74}{3}=64\,824$ triples.
+
+\input{obstruction}
+\input{early}
+\input{middle}
+\input{profiles}
+\input{enumeration}
+\input{computation}
+\input{record}
+\appendix
+\input{history}
+\input{references}
+\end{document}

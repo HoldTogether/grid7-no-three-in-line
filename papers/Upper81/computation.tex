@@ -1,0 +1,145 @@
+\section{The computation and its verification}\label{sec:computation}
+
+\subsection{Results of the external enumeration}
+
+The 287 groups are assigned to 20 batches by \texttt{Run82.json}.
+The programs use C++20 for catalogue construction and scheduling,
+and CUDA for the parallel searches. The first five batches use
+\texttt{Frame.cpp}, the next four use \texttt{Orthogonal.cpp}, and the
+last eleven use \texttt{Guard.cpp}. These programs share code.
+The last seven runs carry the prefix \texttt{GuardDense} in their
+logs. Table~\ref{tab:run} aggregates the final records by these four
+sets of runs.
+
+\begin{table}[htbp]
+\centering
+\caption{Work recorded in the completed searches. The \(ABC\) column
+counts triples once per batch. The \(ABCD\) column adds fourth-slice
+counts across groups. The final column counts candidates passed to
+the depth-first search.}
+\label{tab:run}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Runs & Groups & Profiles & \(ABC\) & \(ABCD\) & Final \\
+\midrule
+Fast       & 40  & 76    & 9,662,922,969     & 10,671,140,680 & 126\\
+Orthogonal & 25  & 64    & 135,396,527,878   & 14,220,776,654 & 10,217\\
+Guard      & 34  & 121   & 2,028,394,284,452 & 54,649,190,862 & 5,586\\
+GuardDense & 188 & 2,259 & 32,046,893,435    & 19,727,139,400 & 964\\
+\midrule
+Total      & 287 & 2,520 & 2,205,500,628,734 & 99,268,247,596 & 16,893\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The batches together visited 34,793,459,236 ordered pairs of first
+and second masks. A pair may occur in several batches. A triple may
+serve several groups, and one quadruple may admit several requests
+for the remaining heights. These counts measure work, so successive
+columns need not decrease. All 20 batches recorded completion of the
+entire assigned pair range. None returned a solution.
+
+Two implementation details matter for interpreting completion.
+When a device buffer would overflow, the host divides the input range
+and runs both parts again. The historical logs record 98,627 such splits.
+A device work limit for the final search sends unfinished candidates
+back for another pass at a higher limit. The final group records show
+zero retries in these runs. A positive control used a prescribed
+first pair at target size 74 in each of the three programs. All three
+returned the same set. The replay script checks the 74 distinct labels
+and all \(\binom{74}{3}=64{,}824\) triples by integer arithmetic.
+At target 74 the perpendicular capacity test is bypassed. The control
+tests the success path at one input and gives no evidence about that
+pruning rule.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Proposition~\ref{prop:coverage}, a realization in any of the
+2,520 jobs would have given a successful completion in its assigned
+batch. The completed external computation returned none. This gives
+the exclusions in \eqref{eq:job}, so Proposition~\ref{prop:conditional}
+gives \(M\le81\).
+\end{proof}
+
+\subsection{Reproduction and scope}
+
+The directory \texttt{final/} in the supplement separates three checks. From its top directory,
+\texttt{python -I -X utf8 Replay82.py} verifies the file digests,
+the saved positive controls and the assignment of profiles.
+In particular, \texttt{search/AuditFrames.py} generates the profiles
+again, decodes the Lean tags and compares the resulting multiset of
+group numbers, visit orders and heights with the external schedule.
+It also checks the group lists, common projection ratios, pair counts
+and completion markers. These checks detect missing assignments and
+certain transcript discrepancies. They do not verify the historical
+block widths or the soundness of the pruning rules.
+
+\paragraph{Replaying the two different block schedules.}
+The file \texttt{Run82.json} prescribes a replay schedule.
+For the Fast batches DDB and DBD, both replay widths are 131,072 pairs.
+The historical logs reflect different subdivisions. With that width,
+30,349,528 pairs start in 232 blocks. Each outer split adds one
+accepted block, so the final block count cannot exceed 232 plus the
+total split count. DDB recorded 930 blocks and 58 splits, and DBD
+recorded 1,877 blocks and 154 splits. Running the archived code with
+widths 32,768 and 16,384, respectively, reproduced these four numbers
+and every final group counter. Running both batches at 131,072
+also reproduced all group counters, with different subdivisions.
+Table~\ref{tab:run} counts geometric work independently of these
+block sizes. The historical logs omit the command lines.
+
+\paragraph{Checking the proof.}
+The Lean reduction can be rebuilt with Lean 4.37.0, its native compiler
+and the command
+\begin{center}
+\small\verb|python -I recheck.py --compiled --goal Routes82 --jobs 2|
+\end{center}
+The full-slice certificates use \texttt{native\_decide}, so this part
+relies on compiled Lean evaluation. The final declaration retains the
+explicit \texttt{Checked} premise. A full external replay uses
+\verb|python -I -X utf8 Replay82.py --all| with a C++20 compiler,
+an NVIDIA driver and the CUDA runtime compiler. The option
+\verb|--batch DDD| selects a single batch, and \verb|--controls|
+reruns the positive tests. The upper bound depends on the external
+solver, its compilation and device execution. The archive contains
+source and transcripts for that stage, without a Lean proof object
+for each failed search.
+
+\subsection{Independent checks of the geometric data}
+
+The verification supplement contains three additional tests. They
+isolate failure modes that a repetition of the same search might miss.
+
+\emph{Planar catalogues.}
+The reference routine in \texttt{IndependentPlanes.cpp} selects
+individual sites in increasing order and constructs conflicts from
+integer determinants. Comparison of sorted lists with the production
+generator gave exact agreement at each height from 10 through 14.
+The five list lengths, in that order, were
+\(16{,}533{,}504,\ 4{,}399{,}596,\ 471{,}860,\ 15{,}532,\ 132\).
+For the three largest heights, the two implementations also agreed
+on the representative of each mask. Computing projections by
+primitive steps gave the same answer as \eqref{eq:projection} for all
+\(7\cdot6\cdot5\cdot49^2=504{,}210\) choices of ordered distinct
+slices and two planar positions.
+
+\emph{Full slices.}
+The Python program \texttt{CheckApex.py} independently identifies
+compatible triples by comparing their intersections as sets of
+three-dimensional points. It reads the certificate data directly
+from the Lean sources. Reconstructing lines by primitive steps, it
+checked all 14,835 direct conflicts, the 3,251 trees, and the
+coverage at their 51,534 leaves.
+
+\emph{Perpendicular capacity.}
+To exercise the bound bypassed by the positive control,
+\texttt{CheckCross.cpp} supplies a synthetic input in which each
+of seven perpendicular sections is a copy of the same legal planar
+mask of size \(h\). A valid bound must return at least \(7h\) for
+that family. For each of the two CUDA implementations we tested
+all 487,524 masks of heights 12 through 14 in all 177 distinct
+visit orders in the schedule. No test underestimated the required
+capacity. These synthetic inputs test the scoring function in
+isolation. They need not be legal three-dimensional sets.
+

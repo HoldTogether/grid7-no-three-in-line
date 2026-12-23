@@ -1,0 +1,108 @@
+\section{The finite verification}\label{sec:verification}
+
+\begin{proposition}[Computed exclusions]\label{prop:computed}
+Both traversals of Section~\ref{sec:anchors} cover their target sizes.
+Each matched representative admits an accepted extension tree.
+Table~\ref{tab:coverage} gives the counts for the accompanying data.
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\caption{Legal intersections and certificates by $t=|S\cap B|$.
+The fourth column counts representatives proved by a single leaf.
+Nodes include internal branches and leaves. The last column counts
+nonzero row weights with multiplicity across leaves.}
+\label{tab:coverage}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$t$ & Intersections & Orbits & Single leaf & Nodes & Weights\\
+\midrule
+12 & $155\,017$ & $3\,464$ & 646 & $5\,098\,576$ & $434\,450\,228$\\
+13 & $31\,940$  & 753 & 728 & 915 & $113\,855$\\
+14 & $3\,118$   & 97 & 97 & 97 & $10\,914$\\
+15 & 88 & 5 & 5 & 5 & 471\\
+16 & 2 & 1 & 1 & 1 & 71\\
+\midrule
+Total & $190\,165$ & $4\,320$ & $1\,477$ & $5\,099\,594$ & $434\,575\,539$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Verification of Proposition~\ref{prop:computed}]
+The two ranges use the same weighted inequality and different data
+formats. We describe how each accepted computation supplies a premise
+of Lemma~\ref{lem:cover} or Proposition~\ref{prop:tree}.
+
+\emph{Thirteen or more.}
+The file \texttt{Bound13-rows.txt} supplies 856 anchors with trees.
+Each leaf lists its weighted rows. The checker reconstructs the
+available sites from the chosen and omitted points on the path,
+discarding every outside site that would violate legality upon
+insertion. A legal extension can contain none of these discarded
+sites. For each row the checker tests the geometric condition in
+Section~\ref{sec:certificates}, then checks~\eqref{eq:natural}.
+The traversal uses \texttt{Bound13-table.txt} to match the 35,148
+intersections to these anchors. Its lower threshold of 13 imposes
+no upper cutoff. In particular, this traversal does not require a
+separate theorem giving the Moser number. The result
+\texttt{closed13} in \texttt{ParityFinal75.lean} combines tree
+acceptance and coverage, yielding \texttt{atMostTwelve}.
+
+\emph{Exactly twelve.}
+The 3,464 representatives are split among 48 files named
+\texttt{PCBlock*.txt}. Within each representative the checker
+validates a shared list of rows, including the absence of repeated
+sites in each row. A leaf refers to a row of index $i$ with weight
+$w$ by storing $wm+i$, where $m$ is the number of rows and
+$0\leq i<m$. An array indexed by $49x+7y+z$ accumulates the charges.
+The lemma \texttt{collectSound} identifies its entries and total
+cost with a list of valid weighted rows. The theorem
+\texttt{finishSound} then applies \texttt{linearLeaf}, the formal
+version of Lemma~\ref{lem:leaf}.
+
+At each inclusion branch the compact format records every additional
+deletion together with a collinearity witness. The checker tests
+these witnesses and both children. The induction \texttt{checkSound}
+maintains~\eqref{eq:invariant}. Its proof needs only the validity of
+the deletions, since retaining extra candidates merely enlarges the
+upper bound. A conflict marker must establish illegality of the
+distinct required sites. Parsing a tree does not by itself discharge
+any of these obligations.
+
+Each block supplies an exclusion theorem for its own list of masks
+via \texttt{chunkSound}. The lemma \texttt{blocks} combines these
+lists. Separately, \texttt{covered} in \texttt{AtlasProof75.lean}
+checks the exact-size traversal against the representatives indexed
+by \texttt{Atlas12.txt}. Finally \texttt{viaOrbit} verifies that
+every representative used for coverage occurs in the combined list.
+This last inclusion links the two computations, so an omission
+cannot be hidden by an equal total number of representatives.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}]
+Suppose $S$ is legal with $|S|\geq75$ and $|S\cap B|\geq12$.
+By Lemma~\ref{lem:cover} and Proposition~\ref{prop:computed}, some
+$g\in\Gamma$ maps $S\cap B$ to an anchor with an accepted tree.
+The set $g(S)$ extends precisely that anchor and has size $|S|$.
+Proposition~\ref{prop:tree} gives $|g(S)|\leq74$, a contradiction.
+\end{proof}
+
+The trees branch for only 25 of the 856 representatives of size at
+least 13. Among the size-12 representatives, 2,818 trees branch.
+The largest, for mask $20\,660\,814$, has $228\,963$ nodes.
+
+\subsection{Finding the weights}
+
+The supplied generator \texttt{OddPace75.cpp} relaxes each undecided
+point indicator to the interval $[0,1]$. It maximizes the sum of
+the indicators subject to the row inequalities, with decided
+variables fixed. A primal--dual iteration proposes row multipliers.
+Scaling by $D$ and rounding gives integer weights to test
+in~\eqref{eq:natural}. If this test fails, the generator can branch
+on a point whose indicator is fractional and belongs to many
+restrictive rows. Reaching a search budget leaves that branch
+unresolved. Some earlier certificates used a different optimizer.
+All trees can be replayed directly without reproducing the choice of
+branches or the numerical optimization.

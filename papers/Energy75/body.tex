@@ -1,0 +1,51 @@
+\begin{abstract}
+How evenly can a set of 75 points in the seven-by-seven-by-seven grid
+meet the seven residue classes of a linear form? Suppose that no three
+of the points lie on a real line. We prove that some form with all three
+coefficients nonzero modulo seven puts at least 395 unordered pairs of
+distinct points in common classes. For this same form, the largest and
+smallest classes differ in size by at least seven. The proof counts
+ordered pairs over 36 forms and expresses the total through the
+occupancies of coordinate planes and lines. Only the bound of two
+points per axis-parallel line enters this count. Coordinate permutations
+and reflections reduce the 36 forms to four representatives, giving four
+restricted existence problems whose disjunction is equivalent to the
+original 75-point question. A Lean~4 formalization verifies the reduction
+in the kernel without an external search assumption.
+\end{abstract}
+
+\input{sections/statement}
+\input{sections/counting}
+\input{sections/width}
+\input{sections/symmetries}
+\input{sections/verification}
+
+\paragraph{Use of AI tools.}
+OpenAI's ChatGPT and Codex assisted in developing the mathematical
+arguments, writing and checking code and formal proofs, and drafting
+and editing this manuscript.
+
+\begin{thebibliography}{9}
+
+\bibitem{nishida}
+N.~Nishida.
+Computer-verified results on the binary rank of Kronecker powers and on
+point sets with no three collinear in the $7\times 7\times 7$ grid.
+Preprint, 2026.
+\href{https://arxiv.org/abs/2612.00585v1}{arXiv:2612.00585v1}.
+
+\bibitem{mp}
+B.~Murphy and G.~Petridis.
+A point-line incidence identity in finite fields, and applications.
+\emph{Moscow Journal of Combinatorics and Number Theory}
+\textbf{6} (2016), no.~1, 64--95.
+\href{https://arxiv.org/abs/1601.03981}{arXiv:1601.03981}.
+
+\bibitem{lean}
+The Lean developers.
+\emph{The Lean Language Reference}.
+\href{https://lean-lang.org/doc/reference/latest/Axioms/}{Axioms}
+and
+\href{https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/}{Tactic reference}.
+
+\end{thebibliography}

@@ -1,0 +1,50 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[margin=32mm,top=29mm,bottom=29mm,headheight=16pt,headsep=12pt,footskip=25pt]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,array,enumitem,graphicx,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[labelfont={bf,color=ink},font=small,labelsep=period]{caption}
+\usepackage{titlesec,fancyhdr,xurl}
+\definecolor{ink}{HTML}{172F44}
+\definecolor{accent}{HTML}{006C65}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,pdfencoding=auto,psdextra]{hyperref}
+\hypersetup{pdftitle={A Modulo-Seven Projection Bound for No-Three-in-Line Sets in the 7 x 7 x 7 Grid},pdfauthor={},pdfsubject={Discrete geometry and formal verification}}
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{ink}A modulo-seven projection bound}
+\fancyhead[R]{\small\color{accent}\sffamily Discrete Geometry}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.32pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{.75em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\textcolor{accent}{\thesubsection}}{.65em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .6ex minus .4ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .3ex}{.7ex}
+\renewenvironment{abstract}{\par\begingroup\small\noindent{\color{accent}\textbf{Abstract.}}\enspace\ignorespaces}{\par\endgroup\vspace{.5em}}
+\setlist{leftmargin=*,topsep=.35em,itemsep=.22em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.25em}
+\renewcommand{\arraystretch}{1.12}
+\widowpenalty=7000 \clubpenalty=7000
+\linespread{1.05}\raggedbottom
+\input{authors}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\bfseries\color{accent} DISCRETE GEOMETRY\hfill PREPRINT}\par
+\vspace{2pt}\noindent{\color{accent}\rule{\linewidth}{1pt}}\par
+\vspace{.65em}
+{\raggedright\color{ink}\bfseries\fontsize{21}{24}\selectfont A Modulo-Seven Projection Bound for\\No-Three-in-Line Sets in the $7\times7\times7$ Grid\par}
+\vspace{1.05em}
+\GridByline
+\input{body}
+\end{document}

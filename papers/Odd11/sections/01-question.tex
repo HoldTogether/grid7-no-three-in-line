@@ -1,0 +1,52 @@
+\section{The extension question}\label{sec:question}
+
+Write $G=\{0,1,\ldots,6\}^3$. A set $S\subseteq G$ is \emph{legal}
+if each real line contains at most two points of $S$. For distinct
+$p,q,r$ the forbidden condition is
+\[
+                  (q-p)\times(r-p)=0.
+\]
+All three coordinates of the cross product can be checked over the
+integers. The test includes triples at unequal spacings.
+
+Nishida gives a legal 74-point set in $G$ obtained by imposing the
+symmetry $(x,y,z)\mapsto(x,z,y)$ \cite[Proposition~5]{nishida}.
+A natural next question is which local patterns a set of size 75 could
+contain. We study the intersection with the smallest of the eight
+coordinate parity classes,
+\[
+                        B=\{1,3,5\}^3.
+\]
+Coordinates start at zero. With coordinates numbered from one to seven,
+the same subcube would be $\{2,4,6\}^3$.
+
+The map $u\mapsto 2u+(1,1,1)$ carries $\{0,1,2\}^3$ onto $B$ and
+preserves collinearity. In the smaller cube, a line through three
+distinct sites must have a nonconstant coordinate that takes all
+three values. Its three sites are therefore equally spaced, and every
+other coordinate is constant, increasing by one or decreasing by one.
+These are precisely the geometric lines in the three-dimensional
+Moser problem. The maximum size of a legal subset of $B$ alone is
+16 \cite[Section~5.2]{polymath}. Requiring enough points outside $B$
+changes the bound.
+
+\begin{theorem}[Odd subcube bound]\label{thm:odd}
+For every legal $S\subseteq G$,
+\[
+          |S|\geq 75 \quad\Longrightarrow\quad |S\cap B|\leq 11 .
+\]
+\end{theorem}
+
+Equivalently, every legal choice of 12 sites in $B$ has all its legal
+extensions in $G$ bounded by 74 points. An extension can add further
+sites of $B$. The proof accounts for those additions by classifying
+the \emph{exact} intersection with $B$ before bounding the rest of the
+set. This distinction determines which sites may be deleted at the
+start of each extension problem.
+
+Theorem~\ref{thm:odd} gives a linear inequality for any feasibility
+model at the 75-point threshold. In indicator variables $x_p$ one may
+impose $\sum_{p\in B}x_p\leq 11$, or equivalently, for a set of size
+exactly 75, require at least 64 points outside $B$. The proof below
+combines symmetry reduction on $B$ with integer certificates for the
+remaining sites. Its last step is a finite computation.

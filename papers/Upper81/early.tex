@@ -1,0 +1,356 @@
+\section{Dense parallel layers and the bounds from 89 to 84}\label{sec:early}
+
+For each proposed bound $m$, take exactly $N=m+1$ points from a
+putative counterexample. By \texttt{Grid7.Ortho.axis13} we may work with
+a legal set of that size whose layers perpendicular to the first axis
+have heights $h_i\leq 13$. The seven deficits $d_i=13-h_i$ satisfy
+\[
+  \sum_{i=0}^6 d_i=91-N=:D.
+\]
+There are $\binom{D+6}{6}$ ordered profiles in the range considered here.
+The small size of this list allows a separation of the argument into
+two questions. Which dense layers must occur together? How many other
+points can a given arrangement of those layers accommodate?
+
+A four-tuple of thresholds refers to the layers $x,x+t,x+2t,x+3t$,
+where
+\[
+  (x,t)\in\{(0,1),(1,1),(2,1),(3,1),(0,2)\}.
+\]
+We can read them in either direction. A seven-tuple specifies thresholds
+at the actual positions $0,\ldots,6$, again allowing reversal.
+All thresholds are lower bounds. A dot leaves a layer unrestricted.
+
+\subsection{From selected points to an upper bound}
+
+Choose the indicated number of points in each specified layer, and let
+$P$ be their union. A pair $(i,u),(j,v)\in P$, with $i\ne j$ and
+$u,v\in I^2$, forbids the cell
+\[
+ w=u+\frac{k-i}{j-i}(v-u)
+\]
+in a fresh layer $k$ whenever $w\in I^2$. This formula includes
+extrapolation beyond the given pair. Write $a_{kr}$ for the number of
+cells in row $r$ of layer $k$ left after these exclusions.
+
+\begin{lemma}\label{lem:early-allowance}
+Give each specified layer allowance $b_k=13$. For each fresh layer set
+$b_k=\min\{13,\sum_{r=0}^6\min(2,a_{kr})\}$, and put $U=\sum_k b_k$.
+Every legal extension of $P$ with layer heights at most $13$ has size
+at most $U$. To prove an upper bound $L<U$, one may choose a fresh
+layer $k$ and check the bound again after adjoining each admissible
+subset of that layer of size
+\[
+  \max\{0,L+1+b_k-U\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Each row is a line, so $h_k\le b_k$ in every layer. An extension of
+size at least $L+1$ must contribute at least $L+1-(U-b_k)$ points
+in layer $k$. It therefore contains one of the subsets checked.
+After that choice, the allowance for layer $k$ becomes $13$.
+This convention permits every point discarded when choosing subsets
+to return in the extension.
+\end{proof}
+
+The finite checks encode a layer by a mask with bit $7y+z$ for $(y,z)$.
+To enumerate a layer, process its rows one at a time. If $s$ points
+are still required and $r$ rows follow the current one, take between
+$\max(0,s-2r)$ and $\min(2,s)$ available cells in this row. Exclude
+cells on lines through selected pairs before continuing. Every legal
+choice follows one branch, by induction on the rows. The same argument
+applies to successive layers, using the projection above. The Lean
+implementations in \texttt{Scan}, \texttt{Pool} and \texttt{SlicesIndex}
+use this coverage property also when looking up masks by their available
+cells.
+
+One selected 13-point layer may be made minimal under the eight square
+symmetries, applied simultaneously to all layers. The arrays
+\texttt{atlas} and \texttt{roots} have $15\,532$ and $1\,954$ entries,
+respectively. The check \texttt{Thirteen.Compiled.catalog\_run} verifies
+that every legal 13-point mask occurs in the first array and every
+minimal one in the second. Thus a search starting with two such layers
+has $1\,954\cdot15\,532=30\,349\,528$ initial pairs. For a progression
+one may enumerate the selected layers at relative coordinates
+$0,1,2,3$ by affine invariance, then evaluate the extension bound at
+each of the five actual placements.
+
+\subsection{Four layers of size 13 and the bounds 89 and 88}
+
+\begin{lemma}\label{lem:early-four}
+If a legal set $S$ has four equally spaced layers of size $13$, then $|S|\le 83$.
+\end{lemma}
+
+\begin{proof}
+Normalize the second layer and enumerate its pair with the third.
+Project the pair onto the first layer, try every surviving 13-point
+mask there, and use all three pairs of layers to filter the fourth.
+The computation \texttt{Thirteen.Compiled.table\_run} proves that the
+result lies in the following two-element list from \texttt{QuadData}.
+The entries are hexadecimal masks in layer order.
+\[
+\begin{array}{@{}llll@{}}
+\mathtt{a05200740294}&\mathtt{29403c006814}&
+\mathtt{52801c00d40a}&\mathtt{502d00680528}\\
+\mathtt{12805c00d40a}&\mathtt{29403c006814}&
+\mathtt{a05600700294}&\mathtt{402d00780528}
+\end{array}
+\]
+For each of the ten combinations of a row and a placement,
+\texttt{Thirteen.end\_ok} checks a certificate. It eliminates cells on
+lines through two of the $52$ selected points and covers the remaining
+candidates by at most $31$ groups. Any two members of one group are
+collinear with a selected point, so at most one can be added per group.
+This gives \texttt{Thirteen.Compiled.four13\_limit}.
+
+One can also verify the last step directly. For each selected pair
+$p,q$, cross out every $p+j(q-p)/g$ in $Q$, where $g$ is the gcd of
+the three absolute coordinate differences and $-6\le j\le6$ is integral.
+This crosses out the selected points too. For either row the numbers
+of uncrossed cells, in the placement order above, are $14,9,9,14,10$.
+The bound $52+31=83$ suffices for the global exclusions below.
+\end{proof}
+
+\begin{proposition}\label{prop:early-88}
+We have $M\le88$.
+\end{proposition}
+
+\begin{proof}
+With at most one unit of deficit one can avoid the deficient layer
+by choosing four consecutive layers on one side of it, or the even
+layers if it is central. Lemma~\ref{lem:early-four} thus gives $M\le89$, recorded as
+\texttt{Thirteen.Compiled.upper89}.
+
+For $N=89$, the same lemma handles $19$ of the $28$ ordered profiles.
+The nine others split into six and three under the following tests.
+\begin{enumerate}[nosep]
+\item At offsets $0,1,2,3,5$ from a start $x=0$ or $1$, the heights
+are $13,13,13,12,13$, respectively.
+\item Layers $0,3,6,1,e$ all have height $13$ for $e=4$ or $5$.
+\end{enumerate}
+Both tests allow reflection. For example, to recover the split, the
+profiles missing the four-layer test have unit deficits at the pairs
+$\{3,6\},\{3,4\},\{2,6\},\{2,5\},\{2,4\}$ or their reflections.
+The first three pairs give the first test.
+
+In both tests the first three named layers form a progression of
+13-point layers. With its middle mask normalized, enumerate the
+progression and then the specified fourth layer. For every surviving
+choice, exclusions from the six pairs of layers leave no admissible
+13-point mask in the fifth layer. This is the computation
+\texttt{Sieve.Compiled.deep\_run} and its implication
+\texttt{Sieve.no\_five}. The profile check \texttt{Sieve.covers89}
+therefore proves the claim.
+\end{proof}
+
+\subsection{Allowing smaller layers}
+
+The next checks allow a deficit in the chosen progression. Write
+\[
+\begin{aligned}
+ A&=(13,13,12,11), & B&=(11,13,13,12), & C&=(13,12,13,12),\\
+ P_0&=(13,12,12,12), & G&=(13,13,11,12), & H&=(12,13,12,12).
+\end{aligned}
+\]
+The letters here denote tests on the heights. Table~\ref{tab:early}
+counts each ordered profile at its first successful test, considering
+both directions before moving on. The counts can be reproduced by
+choosing $d_0,\ldots,d_5$ successively from zero to the remaining
+deficit and setting $d_6$ equal to the remainder. The corresponding
+Lean profile lemmas prove coverage by the indicated alternatives.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+$N$ & $D$ & Profiles & Up to reversal & Successive counts\\
+\midrule
+89 & 2 & 28  & 16  & $19+6+3$\\
+88 & 3 & 84  & 44  & $84$ for $(13,13,12,12)$\\
+87 & 4 & 210 & 110 & $196+1+7+5+1$\\
+86 & 5 & 462 & 236 & $372+14+45+31$\\
+85 & 6 & 924 & 472 & $609+40+119+91+16+49$\\
+\bottomrule
+\end{tabular}
+\caption{Ordered height profiles. For $87$ points the order is $A,B,C$
+and the two five-layer tests in the proof. For $86$ and $85$ it begins
+with $A,B,P_0,G$. For $85$ it continues with $H$ and the nine tests of
+Table~\ref{tab:early-nine} taken together.}
+\label{tab:early}
+\end{table}
+
+\begin{proposition}\label{prop:early-87-86}
+The tests $A,B$ give $M\le87$. Adding $C$ and two five-layer tests
+gives $M\le86$.
+\end{proposition}
+
+\begin{proof}
+For $A$ and $B$, start with two adjacent 13-point layers and then
+a 12-point layer in progression. The same triple serves both tests,
+since the 11-point layer can be added at either end. For $C$, begin
+with the 13-point layers at relative positions $0,2$, then fill $1,3$.
+For every surviving quadruple the row sum $U$ of
+Lemma~\ref{lem:early-allowance} is at most $86$ at all five placements.
+The checks \texttt{Sweep86.ranSides} and \texttt{Sweep86.ranMid}
+each combine 18 ranges of the normalized mask array.
+
+For $N=88$, a deficit of at least two can be avoided by the progression
+used in the preceding proof. At most one deficit remains there, so
+one end pair has heights $13,13$. Otherwise there are four layers of
+height $13$. If two are adjacent, extend that pair by two positions
+on one side. If none are adjacent, the four occupy $0,2,4,6$.
+Thus $(13,13,12,12)$ always occurs in one direction, implying $A$
+and contradicting $N=88$.
+
+For $N=87$, the tests $A,B,C$ leave six profiles. Five satisfy
+$(13,\cdot,12,13,\cdot,12,13)$ up to reflection. Here
+\texttt{Wide86.ranWide} starts with layers $0,3,6$, adds $2$ and $5$,
+and verifies $U\le86$. The last profile is $(13,13,11,13,11,13,13)$,
+excluded by the second five-layer test in
+Proposition~\ref{prop:early-88}. The two coverage statements are
+\texttt{Dense4.solution88} and \texttt{Sweep86.profile87}.
+\end{proof}
+
+\begin{proposition}\label{prop:early-85}
+We have $M\le85$.
+\end{proposition}
+
+\begin{proof}
+For $N=86$, the tests $A,B$ now give only $N\le U\le86$. Equality
+forces $h_k=b_k$ in every layer. In particular the four selected
+layers would all have height $13$, contradicting
+Lemma~\ref{lem:early-four}. This is \texttt{Strict.better\_sides}.
+
+The remaining $76$ profiles meet $P_0$ or $G$. Both tests start with
+the first layer normalized and use the extra layer of
+Lemma~\ref{lem:early-allowance} when the direct row sum exceeds $83$.
+The computations \texttt{Flash.plainExact} and \texttt{Flash.gapExact}
+give $|S|\le83$ in these cases. The coverage of all $462$ profiles is
+\texttt{Sprint.profile86}.
+\end{proof}
+
+\subsection{One unit of slack and the bound 84}
+
+\begin{proposition}\label{prop:early-84}
+We have $M\le84$.
+\end{proposition}
+
+\begin{proof}
+Suppose $N=85$. If $A$ or $B$ occurs, we have
+$\sum_k(b_k-h_k)=U-85\le1$. On the four selected layers the allowances
+sum to $52$, so their actual heights sum to at least $51$. Each is
+at least $12$, and at least one end has height $13$. Reading from
+that end gives $P_0$, already excluded. This argument
+(\texttt{Last85.tight4}) replaces the equality argument for $86$
+points. In particular, this proof no longer needs the table of two
+quadruples in Lemma~\ref{lem:early-four}.
+
+The four tests $A,B,P_0,G$ leave $65$ profiles. Five are invariant
+under reversal, so there are $(65+5)/2=35$ representatives.
+The list in \texttt{Last85.patterns} covers them by
+\texttt{Last85.profile85}. Test $H$ accounts for eight representatives.
+The remaining $27$ meet the five-layer thresholds in
+Table~\ref{tab:early-nine}, as can be checked by comparing each row
+and its reverse with the list.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrrr rr@{}}
+\toprule
+ & \multicolumn{7}{c}{Minimum height at layer} &
+ \multicolumn{2}{c}{Newly covered}\\
+\cmidrule(lr){2-8}\cmidrule(l){9-10}
+Test & 0 & 1 & 2 & 3 & 4 & 5 & 6 & Profiles & Classes\\
+\midrule
+\texttt{mixed}  & 12 & 13 & 12 & 11 & 12 & $\cdot$ & $\cdot$ & 1 & 1\\
+\texttt{twin}   & 13 & 13 & 11 & 11 & 11 & $\cdot$ & $\cdot$ & 9 & 5\\
+\texttt{case19} & $\cdot$ & 13 & $\cdot$ & 9 & 12 & 13 & 13 & 8 & 4\\
+\texttt{case57} & 12 & 13 & 13 & 10 & $\cdot$ & 13 & $\cdot$ & 2 & 1\\
+\texttt{case23} & 13 & $\cdot$ & 9 & 12 & 12 & $\cdot$ & 13 & 8 & 4\\
+\texttt{case64} & $\cdot$ & 12 & 10 & 13 & 11 & 13 & $\cdot$ & 13 & 7\\
+\texttt{case58} & 12 & $\cdot$ & 9 & 13 & 12 & $\cdot$ & 13 & 2 & 1\\
+\texttt{case21} & 13 & $\cdot$ & 10 & $\cdot$ & 13 & 12 & 13 & 2 & 1\\
+\texttt{case68} & 13 & $\cdot$ & $\cdot$ & 13 & 10 & 12 & 13 & 4 & 3\\
+\bottomrule
+\end{tabular}
+\caption{The nine tests in \texttt{Fan.pack}. Counts are successive,
+after test $H$. Classes identify reversals.}
+\label{tab:early-nine}
+\end{table}
+
+For each row, normalize a 13-point layer, then enumerate the other
+four masks subject to the exclusions from the layers already chosen.
+The test \texttt{mixed} reuses its first three layers of sizes
+$12,13,12$ to check $H$ at all five placements. Each surviving
+selection gives $|S|\le83$ by Lemma~\ref{lem:early-allowance}.
+The coverage check \texttt{Fan.checked} and the geometric checks
+\texttt{Tuned.ranNine} combine in \texttt{Tuned.upper84\_of}.
+This excludes every proposed set of size $85$.
+\end{proof}
+
+\paragraph{Formal conclusions.}
+The theorem for 88 is \texttt{Grid7.Sieve.Compiled.upper88}. For the next four steps we use
+\texttt{Grid7.Local.upper87} through \texttt{Grid7.Local.upper84}.
+All five conclusions are closed. The archived axiom lists for the
+corresponding range theorems contain, in that order, $3,19,48,45,69$
+dependencies from \texttt{native\_decide} in addition to Lean's usual
+foundational axioms. Thus they rely on the Lean compiler and runtime.
+All required coverage checks are internal to the proofs.
+
+\begin{proof}[Proof of Theorem~\ref{thm:closed}]
+The witness in Section~\ref{sec:geometry} gives the lower bound.
+Proposition~\ref{prop:91} proves the first upper bound, including
+the orientation used above. Proposition~\ref{prop:early-84} excludes
+a legal 85-point subset and gives the second upper bound.
+\end{proof}
+
+\subsection{What four dense layers alone imply}\label{sec:sharp}
+
+A local estimate used for a global bound can be very far from tight.
+Here one can determine its exact value.
+
+\begin{proposition}\label{prop:sharp}
+Among legal sets having at least 13 points in each of the layers
+$x,x+t,x+2t,x+3t$, the maximum size is 62 for the first or last four consecutive layers and 58 in the other three placements.
+There is no restriction on the heights of the remaining layers.
+\[
+\begin{array}{@{}lccccc@{}}
+\toprule
+(x,t)&(0,1)&(1,1)&(2,1)&(3,1)&(0,2)\\
+\midrule
+\text{Cells available after fixing 52 points}&14&9&9&14&10\\
+\text{Maximum additional points}&10&6&6&10&6\\
+\text{Maximum total}&62&58&58&62&58\\
+\text{Maximizing subsets per array}&1&6&6&1&16\\
+\bottomrule
+\end{array}
+\]
+\end{proposition}
+
+\begin{proof}
+Take any 13 points in each of the four layers. The normalization
+in Lemma~\ref{lem:early-four} leaves two possible arrays of masks.
+For either array and each placement, cross out the 52 chosen points
+and all cells on lines joining two of them. This gives the first row,
+including any remaining cells in the four specified layers.
+For a direct check of the second row, enumerate subsets of the
+remaining cells in decreasing size. Reject a subset if two of its
+members are collinear with a chosen point or three of its members are
+collinear. These two tests suffice, since all triples containing at
+least two chosen points have already been dealt with. The largest
+such check has only $2^{14}$ subsets. The first accepted sizes are
+those of the second row for both arrays. Counting all ties gives
+the last row. The independent check \texttt{check\_four.py}
+examines $2(2\cdot2^{14}+2\cdot2^9+2^{10})=69\,632$ subsets.
+
+The Lean proof uses ten extension certificates
+(\texttt{QuadBest00} through \texttt{QuadBest41}, with second index
+0 or 1). The proof of coverage is in \texttt{FourCases}. The five
+witnesses in \texttt{FourLower} also give attainment directly.
+Figure~\ref{fig:sharp} displays the first of these witnesses.
+The result is \texttt{Grid7.FourSharp.maximum}.
+\end{proof}
+\input{witness}

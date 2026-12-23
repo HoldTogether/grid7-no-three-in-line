@@ -1,0 +1,59 @@
+\section{From seven heights to 2,520 exclusions}\label{sec:profiles}
+
+Suppose \(S\) is legal and \(|S|=82\). By Lemma~\ref{lem:full}, after permuting coordinates
+we may suppose that every slice \(x=i\) has height \(h_i\le13\).
+Consequently
+\[
+            d_i=13-h_i\ge0,\qquad \sum_{i=0}^{6} d_i=9.
+\]
+Every such vector gives \(4\le h_i\le13\), so there are
+\(\binom{15}{6}=5{,}005\) possible ordered vectors before any
+further geometric restrictions. Reflecting \(x\) reverses the vector.
+A fixed vector has \(2(d_0+d_1+d_2)+d_3=9\), so the first three
+deficits have sum at most four. There are \(\binom{7}{3}=35\) choices
+for them, and each determines the middle deficit. The number of
+orbits is therefore
+\begin{equation}\label{eq:cases}
+                  (5{,}005+35)/2=2{,}520.
+\end{equation}
+We retain the lexicographically larger height vector in each orbit.
+Sorting all the heights would lose the spacings that determine
+collinearity.
+
+For each retained vector \(v\), choose an orientation \(v'\) equal
+to \(v\) or its reversal, and a visit order \(\pi\) of \(I\).
+The corresponding exclusion is the assertion
+\begin{equation}\label{eq:job}
+    \nexists\,S\subseteq Q\text{ legal with } |S|=82
+    \text{ and }h_{\pi(j)}(S)=v'_{\pi(j)}
+    \text{ for all }0\le j\le6.
+\end{equation}
+Here \(\pi\) permutes the order of the tests. Every computation of a
+line still uses the original slice indices.
+
+\begin{proposition}\label{prop:conditional}
+The conjunction of the 2,520 assertions \eqref{eq:job} implies
+Theorem~\ref{thm:main}.
+\end{proposition}
+\begin{proof}
+An 82-point subset of a counterexample gives a vector in one of the
+orbits of \eqref{eq:cases}. Reflecting if needed gives its prescribed
+orientation and violates the corresponding assertion
+\eqref{eq:job}.
+\end{proof}
+
+The Lean proof counts the vectors by finite computation in
+\texttt{Blanket.size}. A tag \(t\) attached to each representative
+encodes the reversal bit \(t\bmod2\). The seven least significant base-seven
+digits of \(\lfloor t/2\rfloor\), read from the right, give \(\pi\).
+The remaining quotient labels a group. The proof of
+\texttt{Blanket.decoded} checks that every order is a permutation and
+every group index is below 287. The proposition has the following
+interface in \texttt{Routes82.lean}.
+\begin{center}
+\small\ttfamily
+Grid7.Blanket.bound (checked : Grid7.Blanket.Checked) : Grid7.Upper 81
+\end{center}
+The type of \texttt{checked} is exactly the universal exclusion
+\eqref{eq:job} over this list. The following computation supplies the
+evidence for this premise outside Lean.

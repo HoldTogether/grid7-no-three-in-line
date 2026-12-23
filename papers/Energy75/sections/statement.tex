@@ -1,0 +1,57 @@
+\section{The projection bound}
+
+Write $G=\{0,1,\ldots,6\}^3$. A set $S\subseteq G$ is \emph{legal} if
+every line in $\mathbb R^3$ meets $S$ in at most two points, regardless
+of their spacing. Nishida exhibited a legal set of 74 points by imposing
+invariance under the interchange of the last two coordinates
+\cite[Proposition~5 and Appendix~A]{nishida}. We ask what structure a
+set of 75 points would have to exhibit even if it has no symmetry.
+
+A linear form $f$ over $\mathbb F_7$ partitions the grid into residue
+classes. Write
+\[
+ h_j=|\{p\in S:f(p)=j\}|,\qquad
+ C_S(f)=\sum_{j\in\mathbb F_7} h_j^2,\qquad
+ W_S(f)=\max_j h_j-\min_j h_j.
+\]
+The extrema run over all seven classes, including any empty ones. We use the finite field to group
+points. The restriction on triples always refers to real lines.
+
+\begin{theorem}\label{thm:projection}
+Let $S\subseteq G$ be legal with $|S|=75$. Some
+$f(x,y,z)=x+by+cz$ with $b,c\in\mathbb F_7^\times$ satisfies
+\begin{equation}\label{eq:target}
+  C_S(f)\ge 865 \qquad\text{and}\qquad W_S(f)\ge 7.
+\end{equation}
+Moreover, after permuting coordinates and optionally replacing any
+coordinate $t$ by $6-t$, the transformed set satisfies
+\eqref{eq:target} for some form in the list
+\[
+ x+y+z,\qquad x+y+2z,\qquad x+y+3z,\qquad x+2y+3z .
+\]
+\end{theorem}
+
+There are two useful readings of the first inequality.
+The number of unordered pairs of distinct points with the same residue
+is $(C_S(f)-75)/2$, hence at least $395$. Equivalently,
+$\sum_j(h_j-11)^2=C_S(f)-803\ge 62$. For comparison, distributing
+75 points as evenly as possible gives five classes of size 11 and two
+of size 10, with squared deviations summing to just 2.
+
+\paragraph{Why restrict the coefficients?}
+The hyperplane identity of Murphy and Petridis
+\cite[Lemma~2]{mp} gives the sum of $C_S(f)$ over all nonzero
+linear forms up to scalar multiplication. In dimension three over
+$\mathbb F_7$ there are 57 such directions. A pair of distinct points
+agrees in eight directions, since the normals perpendicular to its
+difference form a two-dimensional vector space with
+$(7^2-1)/6=8$ one-dimensional subspaces. Including diagonal pairs
+gives a total of $8|S|^2+49|S|$. At $|S|=75$ the average is
+$48\,675/57<854$ and is independent of the geometry of $S$.
+
+Restricting to the 36 directions with all coefficients nonzero changes
+the pair count. Two distinct points on an axis-parallel line now
+agree in \emph{zero} directions. The bound on the number of such pairs
+raises the average to at least $863.5$. Parity gives the first
+inequality in \eqref{eq:target}. A separate bound on narrow
+histograms gives the second.
